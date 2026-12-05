@@ -655,7 +655,19 @@ const ART = {
   },
 };
 
-// ---------- section renderers ----------
+// ---------- bottom header bands (P6.3 fix: two separate navy bands) ----------
+// Same height as the old header row (16px: bottom.y..bottom.y+16), 0px added —
+// map and ALSO keep their exact positions. The 8px gutter between the bands
+// (x 338..346) stays page cream so the two bands read as separate.
+export const BAND = {
+  h: 16,
+  left: { x: 8, w: 330, title: 'THE DAY ON THE MAP', sub: 'PINS 1\u201315' },
+  right: { x: 346, w: 670, title: 'ALSO ON FRIDAY 4 DECEMBER', sub: '28 MORE' },
+};
+// ALSO pitch tightened 16 -> 15.5 so the last row (#43) clears the footer rule;
+// tally pushed down 212 -> 216.5 so it ends level with the ALSO last row.
+export const ALSO_PITCH = 15.5;
+export const TALLY_DY = 216.5;
 function renderMasthead(ctx) {
   const { y, h } = LAYOUT.masthead;
   fillRect(ctx, 0, y, 1024, h, C.navy);
@@ -769,9 +781,13 @@ export function pinXY(lon, lat) {
 
 function renderBottom(ctx) {
   const by = LAYOUT.bottom.y, bh = LAYOUT.bottom.h;
+  // --- two navy header bands (left over map, right over ALSO), 8px cream gap ---
+  for (const b of [BAND.left, BAND.right]) {
+    fillRect(ctx, b.x, by, b.w, BAND.h, C.navy);
+    txt(ctx, b.title, b.x + 8, by + 12, '10px DVSB', '#fff');
+    txt(ctx, b.sub, b.x + b.w - 8, by + 12, '9px DVSB', '#fff', 'right');
+  }
   // --- map panel (left, w 330) ---
-  txt(ctx, 'WHERE IT HAPPENED', 8, by + 12, '10px DVSB', C.ink);
-  txt(ctx, 'pins 1\u201315', 330, by + 12, '9px DVS', C.muted, 'right');
   const b = mapBox();
   fillRect(ctx, b.x - 2, b.y - 2, b.w + 4, b.h + 4, C.mapSea);
   ctx.strokeStyle = C.mapEdge; ctx.lineWidth = 1;
@@ -797,8 +813,8 @@ function renderBottom(ctx) {
   }
   txt(ctx, 'KYIV', pinXY(30.5, 50.45).x + 16, pinXY(30.5, 50.45).y - 8, '8px DVSB', C.navy);
   txt(ctx, 'PAPUA', pinXY(138.9, -4.1).x - 2, pinXY(138.9, -4.1).y + 16, '8px DVSB', C.navy);
-  // tally under the map
-  const ty = by + 212;
+  // tally under the map (pushed down so it ends level with the ALSO last row)
+  const ty = by + TALLY_DY;
   txt(ctx, TALLY[0], 8, ty, '10px DVSB', C.ink);
   ctx.font = '10px DVSB';
   const pre = ctx.measureText('MIDDLE EAST 4 \u00b7 AFRICA 3 \u00b7 GLOBAL 1 = ').width;
@@ -809,11 +825,8 @@ function renderBottom(ctx) {
 
   // --- ALSO panel (right, x 346 w 670) ---
   const ax = 346, aw = 670;
-  txt(ctx, 'ALSO ON FRIDAY 4 DECEMBER', ax, by + 12, '10px DVSB', C.ink);
-  txt(ctx, '16\u201343', ax + aw, by + 12, '9px DVS', C.muted, 'right');
-  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(ax, by + 17); ctx.lineTo(ax + aw, by + 17); ctx.stroke();
-  const pitch = 16, top = by + 28;
+  // (no divider line: the navy band above is the header now)
+  const pitch = ALSO_PITCH, top = by + 28;
   ALSO.forEach(([n, country, head, src], i) => {
     const col = i < 14 ? 0 : 1;
     const row = i % 14;

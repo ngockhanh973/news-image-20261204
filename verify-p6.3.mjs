@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MASTHEAD, STRIP, TIMELINE, BIG, SMALL, ALSO, PINS, TALLY, FOOTER,
-  LAYOUT, LAND, C, PILL_FILL, onLand, render, mapBox, pinXY,
+  LAYOUT, LAND, C, PILL_FILL, BAND, ALSO_PITCH, TALLY_DY,
+  onLand, render, mapBox, pinXY,
 } from './draw-p6.3.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -183,6 +184,63 @@ check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 23
   const measured = artEnd === -1 ? -1 : artEnd - top;
   check('big art height measured from image is 106px (+/-4)', measured >= 102 && measured <= 110, `measured=${measured}px`);
 }
+
+console.log('== 11. bottom header bands + balanced column ends (P6.3 fix) ==');
+const by = LAYOUT.bottom.y, ruleY = LAYOUT.footer.y;
+// band geometry: two separate bands, same height as the old header row (16px),
+// 0px added — bottom section and footer positions unchanged
+check('bottom section unchanged (y 714, h 236)', LAYOUT.bottom.y === 714 && LAYOUT.bottom.h === 236);
+check('footer rule still at y 954', LAYOUT.footer.y === 954);
+check('band height is exactly the old header row (16px)', BAND.h === 16);
+check('left band over map column (x 8, w 330)', BAND.left.x === 8 && BAND.left.w === 330);
+check('right band over ALSO column (x 346, w 670)', BAND.right.x === 346 && BAND.right.w === 670);
+const gapX = BAND.right.x - (BAND.left.x + BAND.left.w);
+check('8px cream gap separates the two bands', gapX === 8, `gap=${gapX}px`);
+check('band titles exact', BAND.left.title === 'THE DAY ON THE MAP' && BAND.right.title === 'ALSO ON FRIDAY 4 DECEMBER');
+check('band subs exact', BAND.left.sub === 'PINS 1\u201315' && BAND.right.sub === '28 MORE');
+const drawSrc = readFileSync(join(HERE, 'draw-p6.3.mjs'), 'utf8');
+check("old header 'WHERE IT HAPPENED' is gone", !drawSrc.includes('WHERE IT HAPPENED'));
+// band text fits inside its band (10px bold title + 9px bold sub, 8px insets)
+{
+  const mc2 = createCanvas(10, 10); const c2 = mc2.getContext('2d');
+  let fits = true, fitDetail = '';
+  for (const b of [BAND.left, BAND.right]) {
+    c2.font = '10px DVSB'; const tw = c2.measureText(b.title).width;
+    c2.font = '9px DVSB'; const sw = c2.measureText(b.sub).width;
+    if (8 + tw + 8 + sw + 8 > b.w) { fits = false; fitDetail = `${b.title}: title ${tw.toFixed(1)} + sub ${sw.toFixed(1)} > ${b.w}`; }
+  }
+  check('band title + sub fit inside band with insets', fits, fitDetail);
+}
+// pixel checks on the rendered image (bands navy, gap cream, exact 16px height)
+check('left band pixel is navy #0f2a4a', near(px(250, by + 8), [15, 42, 74]));
+check('right band pixel is navy #0f2a4a', near(px(700, by + 8), [15, 42, 74]));
+check('gap between bands is page cream', near(px(342, by + 8), [247, 242, 230]));
+check('band top edge exactly at bottom.y', near(px(250, by), [15, 42, 74]) && near(px(250, by - 1), [247, 242, 230]));
+check('band bottom edge exactly at bottom.y+16', near(px(250, by + 15), [15, 42, 74]) && near(px(250, by + 16), [247, 242, 230]));
+// Fix 2 geometry: ALSO pitch tightened, tally pushed down
+const lastAlsoY = by + 28 + 13 * ALSO_PITCH;
+const tallyEndY = by + TALLY_DY + 13;
+check('ALSO pitch tightened to 15.5px', ALSO_PITCH === 15.5, `pitch=${ALSO_PITCH}`);
+check('#43 baseline clears footer rule by >= 8px', ruleY - lastAlsoY >= 8, `gap=${(ruleY - lastAlsoY).toFixed(1)}px (lastAlsoY=${lastAlsoY})`);
+check('tally ends level with ALSO last row (+/-4px)', Math.abs(tallyEndY - lastAlsoY) <= 4, `tallyEnd=${tallyEndY} vs alsoEnd=${lastAlsoY}`);
+check('tally also clears footer rule by >= 8px', ruleY - tallyEndY >= 8, `gap=${(ruleY - tallyEndY).toFixed(1)}px`);
+// Fix 2 measured from pixels: lowest ink row in each column (x-ranges, y 900..953,
+// footer rule at 954 excluded) must match the geometry and each other
+function lowestInkRow(x0, x1) {
+  for (let yy = ruleY - 1; yy >= 900; yy--) {
+    for (let xx = x0; xx <= x1; xx++) {
+      const d = pctx.getImageData(xx, yy, 1, 1).data;
+      if (Math.abs(d[0] - 247) > 25 || Math.abs(d[1] - 242) > 25 || Math.abs(d[2] - 230) > 25) return yy;
+    }
+  }
+  return -1;
+}
+const inkAlso = lowestInkRow(346, 1016);
+const inkTally = lowestInkRow(8, 338);
+check('#43 ink clears footer rule by >= 8px (pixels)', ruleY - inkAlso >= 8, `inkAlso=${inkAlso}, gap=${ruleY - inkAlso}px`);
+check('two columns end at same height on pixels (+/-4px)', Math.abs(inkAlso - inkTally) <= 4, `inkAlso=${inkAlso}, inkTally=${inkTally}, diff=${Math.abs(inkAlso - inkTally)}px`);
+// map geometry untouched: same box as before the fix (x 12, y ~757.2, w 322)
+check('map box unchanged (x 12, y 757.2, w 322)', Math.abs(mapBox().x - 12) < 0.01 && Math.abs(mapBox().y - 757.15) < 0.5 && Math.abs(mapBox().w - 322) < 0.01, `x=${mapBox().x.toFixed(2)} y=${mapBox().y.toFixed(2)} w=${mapBox().w.toFixed(2)}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) { console.log('FAILED:', fails.join(', ')); process.exit(1); }
