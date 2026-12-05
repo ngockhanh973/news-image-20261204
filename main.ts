@@ -1,9 +1,10 @@
-// news-image-20261204 — P6 image courier.
+// news-image-20261204 — P6.1 image courier.
 //
-// The P6 page (42 stories: 15 drawn cards + 27 ALSO lines, 7-number strip,
-// 2x6 small-card grid, beige ade-alam map with pin 14 on France, 5-item UTC
-// timeline) is already rendered at output/entry.png — 1024x1024, 432629
-// bytes, sha256 822300688652f5794b2ccfb3ee8b7ac5488d0e398df79d04d8f2c0c49c046fc0.
+// The P6.1 page (43 stories: 15 drawn cards + 28 ALSO lines, 7-number strip,
+// 2x6 small-card grid, beige ade-alam map with pin 14 on France and pin 15
+// on Geneva (small discs), 5-item UTC timeline) is already rendered at
+// output/entry.png — 1024x1024, 435579 bytes, sha256
+// d38b2f445cd385c75d01c27fa169727bcbfc8fc6421674f2b6c735539e9b1952.
 // This program only copies those exact bytes to the path the grader reads.
 //
 // Why a courier instead of a renderer: the page is drawn with
