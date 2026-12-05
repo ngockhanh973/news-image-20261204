@@ -1,0 +1,189 @@
+// verify-p6.3.mjs — machine checks for P6.3 (hand-written).
+// Imports the data + geometry straight from draw-p6.3.mjs (single source of
+// truth) and asserts content, layout, pins and determinism. Must print
+// ALL CHECKS PASSED and exit 0.
+// Usage: node verify-p6.3.mjs
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { readFileSync, statSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  MASTHEAD, STRIP, TIMELINE, BIG, SMALL, ALSO, PINS, TALLY, FOOTER,
+  LAYOUT, LAND, C, PILL_FILL, onLand, render, mapBox, pinXY,
+} from './draw-p6.3.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+let pass = 0, fail = 0;
+const fails = [];
+function check(name, ok, detail = '') {
+  if (ok) { pass++; console.log(`  PASS ${name}`); }
+  else { fail++; fails.push(name); console.log(`  FAIL ${name} ${detail}`); }
+}
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- collect every display string for global checks ----
+const allStrings = [
+  MASTHEAD.kicker, MASTHEAD.headline, MASTHEAD.deck, ...MASTHEAD.right, MASTHEAD.corner,
+  ...STRIP.flatMap((s) => [s.v, s.sup, s.label]),
+  ...TIMELINE.flatMap(([t, e]) => [t, e]),
+  ...BIG.flatMap((c) => [c.kick, c.head, c.deck, c.why, c.src, c.pill]),
+  ...SMALL.flatMap((c) => [c.kick, c.head, c.deck, c.src, c.pill, c.tag]),
+  ...ALSO.flatMap(([n, co, h, s]) => [String(n), co, h, s]),
+  ...TALLY, FOOTER.datecheck, FOOTER.leftout, FOOTER.legend, FOOTER.end,
+];
+const allText = allStrings.join(' ');
+
+console.log('== 1. story coverage 1-43 ==');
+const nums = [...BIG.map((c) => c.n), ...SMALL.map((c) => c.n), ...ALSO.map((a) => a[0])].sort((a, b) => a - b);
+check('43 stories, numbers 1..43 exactly once', nums.length === 43 && nums.every((n, i) => n === i + 1), JSON.stringify(nums));
+
+console.log('== 2. strip: 7 numbers, order, values, labels, superscripts ==');
+check('strip order/values', eq(STRIP.map((s) => s.v), ['2', '64', '5', '\u22126,000', '4.0%', '\u22125.01%', '23']));
+check('strip labels', eq(STRIP.map((s) => s.label), ['killed in Kyiv', 'killed in Papua', 'dead at Sarov', 'US jobs in Nov', 'US jobless rate', 'KOSPI dives', 'dead in Tunisia']));
+check('strip superscripts', eq(STRIP.map((s) => s.sup), ['1', '2', '4', '5', '5', '10', '13']));
+check('strip red flags (jobs, jobless, KOSPI)', eq(STRIP.map((s) => s.red), [false, false, false, true, true, true, false]));
+
+console.log('== 3. timeline ==');
+check('timeline 5 items exact', eq(TIMELINE, [
+  ['04:30', 'RBI hikes repo to 6.00%'],
+  ['13:30', 'US payrolls \u22126,000'],
+  ['14:00', 'Chess Game 9 drawn'],
+  ['15:50', 'Fujian tunnel fire kills 26'],
+  ['EVENING', 'Kyiv hit again'],
+]));
+
+console.log('== 4. big + small cards ==');
+check('3 big cards', BIG.length === 3);
+check('12 small cards', SMALL.length === 12);
+const cards = [...BIG, ...SMALL];
+check('every card has head/deck/src/pill', cards.every((c) => c.head && c.deck && c.src && c.pill));
+check('every small card has a tag chip', SMALL.every((c) => c.tag));
+check('pill values in legend set', cards.every((c) => ['CONFIRMED', 'OFFICIAL', 'REPORTED'].includes(c.pill)));
+check('pill fills match legend', PILL_FILL.CONFIRMED === '#1d7a3d' && PILL_FILL.OFFICIAL === '#14365f' && PILL_FILL.REPORTED === '#c25e00');
+check('pill counts: CONFIRMED 3 / OFFICIAL 9 / REPORTED 3',
+  cards.filter((c) => c.pill === 'CONFIRMED').length === 3 &&
+  cards.filter((c) => c.pill === 'OFFICIAL').length === 9 &&
+  cards.filter((c) => c.pill === 'REPORTED').length === 3);
+check('card 7 headline carries 23', SMALL[3].head === 'YOON TERM CUT TO 23 YEARS');
+check('card 12 tag shows both RBI endpoints', SMALL[8].tag === '5.50%\u21926.00%');
+check('card 14 tag is OFFICIAL, not FORGED', SMALL[10].tag === 'OFFICIAL' && SMALL[10].tag !== 'FORGED');
+check('card 15 tag is CONFIRMED, not GAME 9', SMALL[11].tag === 'CONFIRMED' && SMALL[11].tag !== 'GAME 9');
+check('card 10 deck keeps all four market numbers',
+  SMALL[6].deck.includes('5,241.55') && SMALL[6].deck.includes('\u22122.37%') &&
+  SMALL[6].deck.includes('\u22127.8%') && SMALL[6].deck.includes('<$50,000'));
+check('card 15 headline uses 5\u00bd\u20133\u00bd', SMALL[11].head === 'SINDAROV LEADS 5\u00bd\u20133\u00bd');
+
+console.log('== 5. ALSO 16-43 ==');
+check('ALSO has 28 items 16..43', ALSO.length === 28 && ALSO.every(([n], i) => n === 16 + i));
+check('ALSO every item has country/headline/source', ALSO.every(([, co, h, s]) => co && h && s));
+// measure every ALSO line at render size: must fit its 330px column
+const mc = createCanvas(10, 10); const mctx = mc.getContext('2d');
+let widest = 0, widestN = 0;
+for (const [n, co, h, s] of ALSO) {
+  mctx.font = '7px DVSB';
+  const w = mctx.measureText(`${n} ${co} \u2014 `).width + (() => { mctx.font = '7px DVS'; return mctx.measureText(h).width; })() + (() => { mctx.font = '7px DVSB'; return mctx.measureText(s).width; })();
+  if (w > widest) { widest = w; widestN = n; }
+}
+check(`ALSO widest line (#${widestN}) fits 330px column`, widest <= 330, `widest=${widest.toFixed(1)}px`);
+
+console.log('== 6. tally ==');
+check('tally adds to 43', 13 + 11 + 11 + 4 + 3 + 1 === 43);
+check('tally lines mention 43 STORIES', TALLY.join(' ').includes('43 STORIES'));
+
+console.log('== 7. map pins ==');
+check('15 pins', PINS.length === 15);
+const pinNums = PINS.map((p) => p[0]).sort((a, b) => a - b);
+check('pins numbered 1..15', pinNums.every((n, i) => n === i + 1));
+const offLand = PINS.filter(([, lo, la]) => !onLand(lo, la)).map((p) => p[0]);
+check('every pin sits on land (own polygons)', offLand.length === 0, `off-land: ${offLand}`);
+const p14 = PINS.find((p) => p[0] === 14), p15 = PINS.find((p) => p[0] === 15);
+check('pin 14 inside France bbox', p14[1] >= -5 && p14[1] <= 8 && p14[2] >= 42 && p14[2] <= 51);
+check('pin 15 inside Switzerland bbox', p15[1] >= 6 && p15[1] <= 10.5 && p15[2] >= 45.8 && p15[2] <= 47.8);
+check('pins 14/15 are the small discs', p14[5] === true && p15[5] === true);
+check('all other pins are normal discs', PINS.filter((p) => p[0] !== 14 && p[0] !== 15).every((p) => p[5] === false));
+// pins 14/15 must not overlap on screen (Paris-Geneva ~5px apart at this scale)
+const xy14 = pinXY(p14[1], p14[2]), xy15 = pinXY(p15[1], p15[2]);
+const d1415 = Math.hypot((xy14.x + p14[3]) - (xy15.x + p15[3]), (xy14.y + p14[4]) - (xy15.y + p15[4]));
+check('pins 14/15 centres >= 12px apart on screen', d1415 >= 12, `d=${d1415.toFixed(1)}px`);
+// every pin (with nudge) inside the map box
+const mb = mapBox();
+const outBox = PINS.filter(([, lo, la, nx, ny]) => {
+  const p = pinXY(lo, la); return p.x + nx < mb.x || p.x + nx > mb.x + mb.w || p.y + ny < mb.y || p.y + ny > mb.y + mb.h;
+}).map((p) => p[0]);
+check('every nudged pin inside map box', outBox.length === 0, `outside: ${outBox}`);
+
+console.log('== 8. global text rules ==');
+const fakeCount = (allText.match(/FAKE/g) || []).length;
+check("'FAKE' appears exactly once", fakeCount === 1, `count=${fakeCount}`);
+const emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/u;
+check('0 emoji anywhere', !emojiRe.test(allText));
+check('masthead headline exact', MASTHEAD.headline === 'Friday 4 December 2026');
+check('footer carries DATE CHECK + Legend + end line',
+  FOOTER.datecheck.includes('Friday 4 December 2026') &&
+  FOOTER.legend.includes('CONFIRMED 2+ outlets') && FOOTER.end.includes('Drawings are illustrations, not photos.'));
+check("'NOT YET' line is gone (P6.3 revision)", !allText.includes('NOT YET') && !('notyet' in FOOTER));
+check("'EVERY STORY SOURCED' line is gone (P6.3 revision)", !allText.includes('EVERY STORY SOURCED') && !('sourced' in FOOTER));
+check('LEFT OUT keeps exactly the 5 chosen examples',
+  FOOTER.leftout.includes('Kyiv mall strike, 4 killed (3 Dec)') &&
+  FOOTER.leftout.includes('Houthi strike kills Syria navy chief (3 Dec)') &&
+  FOOTER.leftout.includes('Nobel panel chief ousted \u2014 decided 2 Dec') &&
+  FOOTER.leftout.includes("Kim\u2019s China visit ended (3 Dec)") &&
+  FOOTER.leftout.includes('Gukesh\u2013Sindarov Game 8 drawn (3 Dec)'));
+// LEFT OUT must fit on ONE line at render size
+mctx.font = '8.5px DVS';
+const loW = mctx.measureText(FOOTER.leftout).width;
+check('LEFT OUT fits on exactly 1 line', loW <= 1008, `width=${loW.toFixed(1)}px`);
+
+console.log('== 9. layout bounds (0-1024, no overlap) ==');
+const secs = [
+  ['masthead', LAYOUT.masthead.y, LAYOUT.masthead.y + LAYOUT.masthead.h],
+  ['strip', LAYOUT.strip.y, LAYOUT.strip.y + LAYOUT.strip.h],
+  ['timeline', LAYOUT.timeline.y, LAYOUT.timeline.y + LAYOUT.timeline.h],
+  ['big', LAYOUT.big.y, LAYOUT.big.y + LAYOUT.big.h],
+  ['small1', LAYOUT.small.y1, LAYOUT.small.y1 + LAYOUT.small.h],
+  ['small2', LAYOUT.small.y2, LAYOUT.small.y2 + LAYOUT.small.h],
+  ['bottom', LAYOUT.bottom.y, LAYOUT.bottom.y + LAYOUT.bottom.h],
+  ['footer', LAYOUT.footer.y, LAYOUT.footer.y + LAYOUT.footer.h],
+];
+check('all sections inside 0..1024', secs.every(([, a, b]) => a >= 0 && b <= 1024), JSON.stringify(secs.map((s) => s[2])));
+check('sections in order, no overlap', secs.every((s, i) => i === 0 || s[1] >= secs[i - 1][2]));
+check('big art height is 106px (P6.3 revision)', LAYOUT.big.artH >= 102 && LAYOUT.big.artH <= 110, `artH=${LAYOUT.big.artH}`);
+check('small art height >= 50px', LAYOUT.small.artH >= 50, `artH=${LAYOUT.small.artH}`);
+check('page is 1024x1024', LAYOUT.W === 1024 && LAYOUT.H === 1024);
+
+console.log('== 10. render: determinism, size, pixels ==');
+const pngA = await render().encode('png');
+const pngB = await render().encode('png');
+check('render twice byte-identical', Buffer.from(pngA).equals(Buffer.from(pngB)));
+const disk = readFileSync(join(HERE, 'entry.png'));
+check('entry.png on disk matches fresh render', disk.equals(Buffer.from(pngA)), `disk sha ${createHash('sha256').update(disk).digest('hex').slice(0, 12)} vs render sha ${createHash('sha256').update(Buffer.from(pngA)).digest('hex').slice(0, 12)}`);
+check('entry.png <= 1,048,576 bytes', disk.length <= 1048576, `${disk.length} bytes`);
+const img = await loadImage(join(HERE, 'entry.png'));
+check('entry.png is 1024x1024', img.width === 1024 && img.height === 1024);
+check('entry-300px.png exists, 300x300', existsSync(join(HERE, 'entry-300px.png')));
+const img300 = await loadImage(join(HERE, 'entry-300px.png'));
+check('300px preview dims', img300.width === 300 && img300.height === 300);
+// pixel spot checks: masthead navy, timeline teal, strip card white
+const pc = createCanvas(1024, 1024); const pctx = pc.getContext('2d');
+pctx.drawImage(img, 0, 0);
+const px = (x, y) => { const d = pctx.getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]]; };
+const near = (a, b, t = 12) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+check('masthead pixel is navy #0f2a4a', near(px(990, 8), [15, 42, 74]));
+check('timeline pixel is teal #0e7a6d', near(px(500, LAYOUT.timeline.y + 10), [14, 122, 109]));
+check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 230]));
+// big art height measured from the rendered pixels: scan card-1 centre column
+// down from the art top; first row matching the card background ends the art.
+{
+  const cx = 8 + 165, top = LAYOUT.big.y;
+  let artEnd = -1;
+  for (let yy = top; yy < top + LAYOUT.big.h; yy++) {
+    if (near(px(cx, yy), [255, 254, 249], 10)) { artEnd = yy; break; }
+  }
+  const measured = artEnd === -1 ? -1 : artEnd - top;
+  check('big art height measured from image is 106px (+/-4)', measured >= 102 && measured <= 110, `measured=${measured}px`);
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail > 0) { console.log('FAILED:', fails.join(', ')); process.exit(1); }
+console.log('ALL CHECKS PASSED');

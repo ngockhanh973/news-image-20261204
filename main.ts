@@ -1,5 +1,5 @@
-// main.ts — entrypoint for news-image-20261204 (P6.2 rebuild).
-// Stdlib only. The entry image is rendered in advance by draw-p6.2.mjs and
+// main.ts — entrypoint for news-image-20261204 (P6.3 hero rebuild).
+// Stdlib only. The entry image is rendered in advance by draw-p6.3.mjs and
 // stored in this repository as entry.png; this program just copies
 // those exact bytes to /output/entry.png, so both grader runs produce the
 // same file. No network, no dependencies, no randomness.
