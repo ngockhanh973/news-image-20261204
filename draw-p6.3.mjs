@@ -40,7 +40,7 @@ export const STRIP = [
   { v: '64', sup: '2', label: 'killed in Papua', red: false },
   { v: '5', sup: '4', label: 'dead at Sarov', red: false },
   { v: '\u22126,000', sup: '5', label: 'US jobs in Nov', red: true },
-  { v: '4.0%', sup: '5', label: 'US jobless rate', red: true },
+  { v: '4.0%', sup: '5', label: 'US jobless rate', red: false },
   { v: '\u22125.01%', sup: '10', label: 'KOSPI dives', red: true },
   { v: '23', sup: '13', label: 'dead in Tunisia', red: false },
 ];

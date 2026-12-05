@@ -43,7 +43,7 @@ console.log('== 2. strip: 7 numbers, order, values, labels, superscripts ==');
 check('strip order/values', eq(STRIP.map((s) => s.v), ['2', '64', '5', '\u22126,000', '4.0%', '\u22125.01%', '23']));
 check('strip labels', eq(STRIP.map((s) => s.label), ['killed in Kyiv', 'killed in Papua', 'dead at Sarov', 'US jobs in Nov', 'US jobless rate', 'KOSPI dives', 'dead in Tunisia']));
 check('strip superscripts', eq(STRIP.map((s) => s.sup), ['1', '2', '4', '5', '5', '10', '13']));
-check('strip red flags (jobs, jobless, KOSPI)', eq(STRIP.map((s) => s.red), [false, false, false, true, true, true, false]));
+check('strip red flags (jobs, KOSPI only — 4.0% is not negative)', eq(STRIP.map((s) => s.red), [false, false, false, true, false, true, false]));
 
 console.log('== 3. timeline ==');
 check('timeline 5 items exact', eq(TIMELINE, [
@@ -173,6 +173,38 @@ const near = (a, b, t = 12) => a.every((v, i) => Math.abs(v - b[i]) <= t);
 check('masthead pixel is navy #0f2a4a', near(px(990, 8), [15, 42, 74]));
 check('timeline pixel is teal #0e7a6d', near(px(500, LAYOUT.timeline.y + 10), [14, 122, 109]));
 check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 230]));
+// Fix 3 (pixels): exactly 2 strip values are red (the negatives), the other 5 navy.
+// Scan each cell's value-glyph box only (same geometry as renderStrip:
+// value baseline strip.y+30, 28px DVSB, centred with -6 offset; the red
+// superscript sits right of the value box, the label below it, so neither
+// enters the scan). Red = #c8102e, navy = #0f2a4a (anti-aliased edges count
+// via loose channel tests, not exact equality).
+{
+  const sy = LAYOUT.strip.y, cw = LAYOUT.CW / 7;
+  const isRedPx = (d) => d[0] >= 150 && d[1] <= 110 && d[2] <= 110;
+  const isNavyPx = (d) => d[2] >= 35 && d[2] > d[0] + 5 && d[0] <= 90 && d[1] <= 100;
+  const stripColors = STRIP.map((s, i) => {
+    mctx.font = '28px DVSB';
+    const vw = mctx.measureText(s.v).width;
+    const cx = 8 + i * cw;
+    const x0 = Math.floor(cx + cw / 2 - vw / 2 - 6), x1 = Math.ceil(cx + cw / 2 + vw / 2 - 6);
+    let red = 0, navy = 0;
+    for (let yy = sy + 8; yy <= sy + 31; yy++) {
+      for (let xx = x0; xx <= x1; xx++) {
+        const d = pctx.getImageData(xx, yy, 1, 1).data;
+        if (isRedPx(d)) red++;
+        else if (isNavyPx(d)) navy++;
+      }
+    }
+    return { v: s.v, red, navy, wantRed: s.red };
+  });
+  const detail = stripColors.map((c) => `${c.v}: red=${c.red} navy=${c.navy}`).join(' | ');
+  check('strip pixel colors: exactly 2 red values, rest navy (Fix 3)',
+    stripColors.filter((c) => c.red > 0).length === 2 &&
+    stripColors.every((c) => c.wantRed ? (c.red > 0 && c.navy === 0) : (c.navy > 0 && c.red === 0)), detail);
+  check("strip pixel colors: '4.0%' is navy, not red (Fix 3)",
+    stripColors[4].navy > 0 && stripColors[4].red === 0, `4.0%: red=${stripColors[4].red} navy=${stripColors[4].navy}`);
+}
 // big art height measured from the rendered pixels: scan card-1 centre column
 // down from the art top; first row matching the card background ends the art.
 {
