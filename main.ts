@@ -18,7 +18,7 @@
 //   41.7°C Sydney .......... BoM / Reuters, first big heatwave; total fire bans in force
 //   Sindarov 5½–3½ ........ FIDE, Game 9 drawn in Geneva; Gukesh still winless
 //   24-hour Italy strike ... US Embassy / Transport, grassroots unions halt trains, flights, schools
-//   Tally: EUROPE 12 + AMERICAS 9 + ASIA-PACIFIC 6 + MIDDLE EAST 3 + AFRICA 2 + GLOBAL 2 = 34 stories
+//   Tally: EUROPE 12 + AMERICAS 8 + ASIA-PACIFIC 6 + MIDDLE EAST 3 + AFRICA 2 + GLOBAL 2 = 33 stories
 
 import pkg from '@napi-rs/canvas';
 const { createCanvas, GlobalFonts } = pkg;
@@ -95,13 +95,13 @@ function wrapFit(ctx, text, maxW, startPx, family, weight, maxLines) {
 }
 
 // Fit a small-card deck into at most 2 lines (line 1 full width, line 2 stops
-// before the pill). Shrinks 9 -> 8px; returns [line1, line2, px], or null.
+// before the pill). Shrinks 9.5 -> 8px; returns [line1, line2, px], or null.
 // A '\n' in the text forces the break, so a key phrase can stay whole
 // (card 4: "cause under investigation" must never be cut or split).
 // NEVER truncate with "…" — a null return fails the build loudly.
 function deckLines(ctx, text, maxW1, maxW2) {
   const forced = text.split('\n');
-  for (let px = 9; px >= 8; px -= 0.5) {
+  for (let px = 9.5; px >= 8; px -= 0.5) {
     font(ctx, px, 'NewsSans', 400);
     if (forced.length === 2) {
       const l1 = wrap(ctx, forced[0], maxW1);
@@ -263,7 +263,6 @@ const ALSO = [
   ['EL SALVADOR', 'Economy takes off after Bukele’s gang war; many left behind', 'AP'],
   ['HAITI', 'Haitian-Salvadoran force retakes power plant, coast guard HQ in gang area', 'AP'],
   ['CUBA', 'Canadian pilot drops leaflets over Havana — with his dog aboard', 'AP'],
-  ['CUBA', 'Shipwreck off north coast kicks off ‘treasure’ hunt', 'AP'],
   ['UN', 'Conference urges nuclear states to keep humans in control of weapons, warns on AI', 'AP'],
   ['SENEGAL', 'TikTok removes migration posts at Senegal police request', 'REUTERS'],
   ['CANADA', 'Carney concedes Canada will miss climate targets, unveils investment plan', 'SCMP'],
@@ -295,7 +294,7 @@ function drawMasthead(ctx) {
   font(ctx, 10.5, 'NewsSans', 700);
   ctx.fillStyle = '#B9C6D6';
   ctx.textAlign = 'right';
-  ctx.fillText('34 STORIES  ·  10 REGIONS  ·  EVERY STORY SOURCED  ·  TIMES UTC UNLESS MARKED', W - M, 24);
+  ctx.fillText('33 STORIES  ·  10 REGIONS  ·  EVERY STORY SOURCED  ·  TIMES UTC UNLESS MARKED', W - M, 24);
   ctx.textAlign = 'left';
   font(ctx, 46, 'NewsSerif', 700);
   ctx.fillStyle = '#FFFFFF';
@@ -500,12 +499,12 @@ function drawBigCard(ctx, c, x, y, w, h, art) {
   font(ctx, 10, 'NewsSans', 700);
   ctx.fillStyle = RED;
   ctx.fillText(c.region, tx, y + 164);
-  const [hl, hlPx] = wrapFit(ctx, c.headline, twd, 23, 'NewsSerif', 700, 2);
+  const [hl, hlPx] = wrapFit(ctx, c.headline, twd, 23.5, 'NewsSerif', 700, 2);
   font(ctx, hlPx, 'NewsSerif', 700);
   ctx.fillStyle = INK;
   hl.forEach((ln, i) => ctx.fillText(ln, tx, y + 168 + (i + 1) * (hlPx + 2) - 2));
   const deckY = y + 168 + hl.length * (hlPx + 2) + 4;
-  const [dl, dlPx] = wrapFit(ctx, c.deck, twd, 10.5, 'NewsSans', 400, 2);
+  const [dl, dlPx] = wrapFit(ctx, c.deck, twd, 11, 'NewsSans', 400, 2);
   font(ctx, dlPx, 'NewsSans', 400);
   ctx.fillStyle = '#333333';
   dl.forEach((ln, i) => ctx.fillText(ln, tx, deckY + (i + 1) * (dlPx + 3) - 2));
@@ -731,12 +730,12 @@ function drawSmallCard(ctx, c, x, y, w, h, art) {
   font(ctx, 8.5, 'NewsSans', 700);
   ctx.fillStyle = RED;
   ctx.fillText(c.region, tx, y + 70);
-  const [hl, hlPx] = wrapFit(ctx, c.headline, twd, 14, 'NewsSerif', 700, 2);
+  const [hl, hlPx] = wrapFit(ctx, c.headline, twd, 14.5, 'NewsSerif', 700, 2);
   font(ctx, hlPx, 'NewsSerif', 700);
   ctx.fillStyle = INK;
   hl.forEach((ln, i) => ctx.fillText(ln, tx, y + 84 + i * 15));
   // deck: at most 2 lines; line 2 must stop before the pill (bottom-right).
-  // deckLines shrinks 9 -> 8px until it fits; a null return means the deck
+  // deckLines shrinks 9.5 -> 8px until it fits; a null return means the deck
   // is too long even at 8px — fail loudly, never truncate with "…".
   // (pillW is measured at 8px because the pill itself is drawn at 8px.)
   font(ctx, 8, 'NewsSans', 700);
@@ -936,7 +935,7 @@ function drawMapAndAlso(ctx) {
   ctx.fillText('PINS 1–13', 356 - tw(ctx, 'PINS 1–13'), 760);
   ctx.fillStyle = RED;
   font(ctx, 11, 'NewsSans', 700);
-  ctx.fillText('21 MORE', 1012 - tw(ctx, '21 MORE'), 760);
+  ctx.fillText('20 MORE', 1012 - tw(ctx, '20 MORE'), 760);
   // map panel: pale-blue sea (reference map), beige continents, true shapes
   const px = M, py = 770, pw = 344, ph = 174;
   ctx.fillStyle = '#DCE8F0';
@@ -981,28 +980,28 @@ function drawMapAndAlso(ctx) {
   font(ctx, 8, 'NewsSans', 400, 'italic');
   ctx.fillStyle = GREY;
   ctx.fillText('Pins match stories 1–13. Pins 6 and 13 both mark Paris.', px + 8, py + 148);
-  // tally (must add to 34) — STAYS under the map (user correction 05/12)
+  // tally (must add to 33) — STAYS under the map (user correction 05/12)
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText('EUROPE 12 · AMERICAS 9 · ASIA-PACIFIC 6', px + 8, py + 156);
+  ctx.fillText('EUROPE 12 · AMERICAS 8 · ASIA-PACIFIC 6', px + 8, py + 156);
   const pre = 'MIDDLE EAST 3 · AFRICA 2 · GLOBAL 2 = ';
   ctx.fillText(pre, px + 8, py + 170);
   font(ctx, 9.5, 'NewsSans', 700);
   const preW = tw(ctx, pre);
   ctx.fillStyle = RED;
-  ctx.fillText('34', px + 8 + preW, py + 170);
+  ctx.fillText('33', px + 8 + preW, py + 170);
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '34'), py + 170);
-  // ALSO: 2 columns (11 + 10 rows); status word appears ONLY on cards, never here (NI-F4)
-  // Rows are 15.9px apart so 21 items fit the 770..944 panel; the
-  // item font is a fixed 7px with the two lines at +6/+13 — still readable
+  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '33'), py + 170);
+  // ALSO: 2 columns (10 + 10 rows); status word appears ONLY on cards, never here (NI-F4)
+  // Rows are 17.4px apart so 20 items fit the 770..944 panel; the
+  // item font is 7.5px with the two lines at +6.5/+14 — still readable
   // at full size. A story needing a third line fails the build.
-  for (let i = 0; i < 21; i++) {
-    const col = i < 11 ? 0 : 1;
-    const row = i % 11;
+  for (let i = 0; i < 20; i++) {
+    const col = i < 10 ? 0 : 1;
+    const row = i % 10;
     const ax = 372 + col * 324;
-    const ay = 770 + row * 15.9;
+    const ay = 770 + row * 17.4;
     drawAlsoItem(ctx, ax, ay, 316, ALSO[i][0], ALSO[i][1], ALSO[i][2]);
   }
 }
@@ -1012,11 +1011,11 @@ function drawAlsoItem(ctx, x, rowY, w, topic, story, source) {
   // source like "US Embassy / Transport" must not be under-run by line 1.
   font(ctx, 8.5, 'NewsSans', 700);
   const srcW = tw(ctx, source) + 4;
-  // 21 items share the 770..944 panel (11 rows at 15.9px). Two lines of 8px
-  // text need 16px+ per row, so the item font is a fixed 7px with lines at
-  // +6/+13 — still readable at full size, with ~2.1px of air between rows.
-  // A story needing a third line even at 7px fails the build loudly.
-  const px = 7;
+  // 20 items share the 770..944 panel (10 rows at 17.4px). Two lines of 8px
+  // text need 16px+ per row, so the item font is 7.5px with lines at
+  // +6.5/+14 — still readable at full size, with ~1.4px of air between rows.
+  // A story needing a third line even at 7.5px fails the build loudly.
+  const px = 7.5;
   font(ctx, px, 'NewsSans', 700);
   const topicW = tw(ctx, topic + ' — ');
   font(ctx, px, 'NewsSans', 400);
@@ -1034,17 +1033,17 @@ function drawAlsoItem(ctx, x, rowY, w, topic, story, source) {
     if (w2 + ww <= w - srcW - 6) { l2.push(words[i]); w2 += ww; i++; } else break;
   }
   if (i < words.length) {
-    overflowErrors.push(`ALSO "${topic}" overflows even at 7px: "${story}"`);
+    overflowErrors.push(`ALSO "${topic}" overflows even at 7.5px: "${story}"`);
     return;
   }
   font(ctx, px, 'NewsSans', 700);
   ctx.fillStyle = RED;
-  ctx.fillText(topic + ' — ', x, rowY + 6);
+  ctx.fillText(topic + ' — ', x, rowY + 6.5);
   font(ctx, px, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText(l1.join(' '), x + topicW, rowY + 6);
-  const sy = l2.length ? rowY + 13 : rowY + 6;
-  if (l2.length) ctx.fillText(l2.join(' '), x, rowY + 13);
+  ctx.fillText(l1.join(' '), x + topicW, rowY + 6.5);
+  const sy = l2.length ? rowY + 14 : rowY + 6.5;
+  if (l2.length) ctx.fillText(l2.join(' '), x, rowY + 14);
   font(ctx, 8.5, 'NewsSans', 700);
   ctx.fillStyle = GREY;
   ctx.fillText(source, x + w - tw(ctx, source), sy);
