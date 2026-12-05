@@ -925,11 +925,14 @@ const PINS_LL = [
 const PINS = PINS_LL.map(([lon, lat, dx, dy]) => { const [x, y] = ll(lon, lat); return [x + dx, y + dy]; });
 
 function drawMapAndAlso(ctx) {
-  // section headers — navy bar, white/gold text (ade-alam top-1 style):
-  // one continuous bar across the whole bottom section; text sits on it.
-  // Bar y 748..768: clear of the map panel (py 770) and of the cards above.
+  // section headers — two separate navy bars (ade-alam top-1 style):
+  // bar 1 over the map panel (x 12..356), bar 2 over the ALSO column
+  // (x 372..1012); 16px white gap (x 356..372) matches the gap between
+  // the map panel and the ALSO column below. Text sits on the bars.
+  // Bars y 748..768: clear of the map panel (py 770) and of the cards above.
   ctx.fillStyle = NAVY;
-  ctx.fillRect(M, 748, W - 2 * M, 20);
+  ctx.fillRect(M, 748, 344, 20);
+  ctx.fillRect(372, 748, W - M - 372, 20);
   font(ctx, 11, 'NewsSans', 700);
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText('THE DAY ON THE MAP', M, 760);
