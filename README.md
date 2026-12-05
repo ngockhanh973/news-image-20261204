@@ -71,3 +71,22 @@ element (HIKES, raises, up arrow), and no other part of the page
 mentions the RBI. The picture is 458,919 bytes, sha256 recorded in
 main.ts; a pixel diff against P4b finds 1,188 changed pixels, all inside
 the two repair boxes. Full record: P4C.md.
+
+## P4c-nvidia
+
+P4c-nvidia (branch `p4c-nvidia`) adds one story to P4c and nothing else:
+ALSO item 34, "NVIDIA — Misses SEC deadline; first since 2006"
+(SEMAFOR), P6.1's wording verbatim. NVIDIA missed its SEC
+quarterly-filing deadline — the first since September 2006 (Form 12b-25
+filed 4:45pm ET Fri 4 Dec; Semafor first, SEC filing, CNBC, Daily Star,
+Gizmodo; board probing CEO Huang; shares −7.8%). To make room, the right
+ALSO column's ten items 24–33 shift up until their gaps are a uniform
+6 rows; every old item's ink moves verbatim, none retyped or reworded.
+The tallies follow: masthead "33 STORIES" → "34 STORIES", ALSO band
+"20 MORE" → "21 MORE". The footer states no total, so it is untouched.
+The picture is 466,117 bytes, sha256 recorded in main.ts; a pixel diff
+against P4c finds 18,245 changed pixels, all inside the three boxes
+(right ALSO column, masthead tally, ALSO band) and zero outside them —
+strip, cards, KOSPI pill, India headline, left ALSO column, map and
+footer are all P4c's. ALSO now holds twenty-one numbered briefs, 14–34,
+totalling thirty-four stories. Full record: P4C-NVIDIA.md.

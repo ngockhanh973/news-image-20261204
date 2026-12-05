@@ -1,27 +1,30 @@
-// news-image-20261204 — P4c: P4b's front page with two regions repainted.
-// The base is P4b at commit a2ee47c (already judged to beat P4 2-0, not yet
-// submitted; P4 at 06fcfbe, submission 01a2473d, stays the safety net).
-// P4c changes exactly two things, both by pixel surgery on the P4b PNG:
-//   1. Card 10 (KOSPI): the white chart pill P4b had erased is back, in
-//      P4's exact spot and outline, now reading the corrected "−5,01%"
-//      (strip and body already read −5,01% / 5.01%). The red pill at the
-//      card's top right is untouched, still reading "−5.0%".
-//   2. Card 12 (India / RBI): the headline's second line now reads
-//      "5.50%→6.00%", so the hike's starting level is on the page. The
-//      rest of the card is untouched: "INDIA HIKES RATE", the body
-//      ("Central bank raises repo 50 bps to curb inflation."), the
-//      "6.00%" pill and the green up arrow.
-// On the RBI direction itself the check came back clean: the only RBI
-// mention on the page is card 12, and it already said hike all along
-// (HIKES, raises, up arrow) — no "cut" wording existed anywhere on the
-// page (strip, ALSO 14–33, map, footer all carry no RBI mention). The
-// from-level line above is the substantive addition, not a direction fix.
+// news-image-20261204 — P4c-nvidia: P4c's front page plus one story.
+// The base is P4c at commit 8632e28 (P4 at 06fcfbe, submission 01a2473d,
+// stays the safety net; P4b at a2ee47c was judged to beat P4 2-0). P4c
+// restored the KOSPI chart pill as "−5,01%" and put the RBI hike's
+// from-level on card 12 ("5.50%→6.00%"); full record: P4C.md.
+// P4c-nvidia changes exactly three things, all by pixel surgery on the
+// P4c PNG:
+//   1. ALSO gains story 34: "34. NVIDIA — Misses SEC deadline; first
+//      since 2006" (SEMAFOR), P6.1's wording verbatim — NVIDIA missed its
+//      SEC quarterly-filing deadline, the first since September 2006
+//      (Form 12b-25 filed 4:45pm ET Fri 4 Dec; board probing CEO Huang;
+//      shares −7.8%). The right column's ten items 24-33 shift up so
+//      their gaps become a uniform 6 rows, freeing the column's bottom
+//      for the new line; every old item's ink moves verbatim, none is
+//      retyped or reworded. The left column (14-23) is untouched, so the
+//      ALSO list now holds 21 briefs, 14-34.
+//   2. Masthead tally "33 STORIES" -> "34 STORIES".
+//   3. ALSO band "20 MORE" -> "21 MORE".
+// The footer states no total, so it is untouched; the strip (2 / 64 / 5 /
+// −6,000 / −5,01% / 23), the 13 cards, the KOSPI pill "−5,01%", the India
+// headline "5.50%→6.00%", the map and the footer text are all P4c's.
 // The finished picture lives in this repository at output/entry.png —
-// sha256 4fc509c5663c7585cec5a6cbdae1449e6779104c02cfb74b9377a04bef27c72a
-// (458,919 bytes, 1024x1024). A pixel diff against P4b finds 1,188 changed
-// pixels, all inside the two repair boxes and none outside them; two runs
-// of the surgery render byte-identical bytes. This program only carries
-// those exact bytes to the path the grader reads.
+// sha256 ab2a2683d475d8234dcdd92171965dd5caf8dbc601924f1182ad4db7d38a4319
+// (466,117 bytes, 1024x1024). A pixel diff against P4c finds 18,245
+// changed pixels, all inside the three boxes above and none outside
+// them; two runs of the surgery render byte-identical bytes. This
+// program only carries those exact bytes to the path the grader reads.
 //
 // Why a courier, not a renderer: drawing the page at grade time would need
 // a canvas library the grading sandbox does not ship, and an earlier entry
