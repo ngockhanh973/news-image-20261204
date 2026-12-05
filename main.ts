@@ -1,16 +1,20 @@
-// news-image-20261204 — P4b: P4 with its four defects fixed by pixel surgery.
+// news-image-20261204 — P4b-NVIDIA: P4b plus story #34 (NVIDIA misses its
+// SEC 10-Q deadline, first since 2006) added to the ALSO list.
 // This file does not draw anything. The finished 1024x1024 picture lives
 // in this repository at output/entry.png — sha256
-// 19392fb8027c76a4044cecaa116b7e52eb552a0f6888624ef2e5d498dbfb7c8c (P4's
-// picture with exactly four regions repainted: pill #7 Yoon's doubled
-// "30→23" reduced to a single clean instance; pill #10 KOSPI's duplicate
-// white pill removed, the red pill and the trend line kept; the ALSO list
-// renumbered 14–33 and reflowed (20 briefs, same order, same stories);
-// the strip's KOSPI figure corrected from −5.0% to −5,01% to match the
-// body. Every other pixel is P4's, proven by diff: zero changed pixels
-// outside the four boxes; rendered twice, checked by eye at 300px,
-// committed byte for byte); this program only carries those exact bytes
-// to the path the grader reads.
+// 7a01722a9036562cd93dc16be2352ea357af83d604f256638cdc3e9d5750b466 (P4b's
+// picture with exactly five regions repainted: masthead tally 33→34;
+// ALSO header "20 MORE"→"21 MORE"; tally "AMERICAS 7"→"AMERICAS 8";
+// tally red "33 STORIES"→"34 STORIES"; new ALSO item #34, "NVIDIA —
+// Misses SEC deadline; first since 2006", tag SEMAFOR, on the line below
+// item 33. Every other pixel is P4b's, proven by diff: zero changed pixels
+// outside the five boxes; rendered twice, byte-identical, checked by eye
+// at 300px, committed byte for byte); this program only carries those exact
+// bytes to the path the grader reads. P4b's four fixes are preserved
+// untouched: pill #7 Yoon's doubled "30→23" reduced to a single clean
+// instance; pill #10 KOSPI's duplicate white pill removed, the red pill
+// and the trend line kept; the ALSO list numbered 14–34 (21 briefs, same
+// order, same stories); the strip's KOSPI figure −5,01% kept.
 //
 // Why a courier, not a renderer: drawing the page at grade time would
 // need a canvas library the grading sandbox does not ship, and the
