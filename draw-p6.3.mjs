@@ -453,6 +453,13 @@ const ART = {
     // arrow head
     poly(ctx, [[x + w * 0.88, y + h * 0.82], [x + w * 0.8, y + h * 0.74], [x + w * 0.94, y + h * 0.78]], C.red);
     txt(ctx, '+86,000', x + w * 0.1, y + h * 0.2, `${Math.round(h * 0.16)}px DVSB`, '#5c6670');
+    // Fix 7: label the two series (P6.1f had EXPECTED/ACTUAL; the P6.3 rebuild lost them)
+    ctx.font = `${Math.round(h * 0.16)}px DVSB`;
+    const plusW = ctx.measureText('+86,000').width;
+    txt(ctx, 'EXPECTED', x + w * 0.1 + plusW + w * 0.03, y + h * 0.18, `${Math.round(h * 0.13)}px DVSB`, '#5c6670');
+    ctx.font = `${Math.round(h * 0.13)}px DVSB`;
+    const actW = ctx.measureText('ACTUAL').width;
+    txt(ctx, 'ACTUAL', x + w * 0.6 - w * 0.02 - actW, y + h * 0.98, `${Math.round(h * 0.13)}px DVSB`, C.red);
     txt(ctx, '\u22126,000', x + w * 0.6, y + h * 0.98, `${Math.round(h * 0.2)}px DVSB`, C.red);
   },
   sydney(ctx, x, y, w, h) {

@@ -47,3 +47,9 @@ Masthead 0–96 · Strip 98–148 · Timeline 150–172 · Big 174–408 (art 10
 - **Fix 6 — vệt trắng chéo art Kyiv:** xóa nét ống vòi cứu hỏa `#e8e8e8` chéo qua cửa sổ tòa nhà cháy (card 1); xe cứu hỏa + vạch trắng ngang + lửa/khói giữ nguyên, khớp phong cách các card khác.
 - **Bản render mới:** `entry-p6.3-8bfa2bad.png` — 1024×1024, 390.185 byte, sha256 `8bfa2bad4401503655aa29d21a5613276dfe3e0885548c74b969b75b5e614a9a` (+ bản 300px `entry-p6.3-8bfa2bad-300px.png`).
 - **Verify:** `node verify-p6.3.mjs` → **92 passed, 0 failed — ALL CHECKS PASSED** (56 cũ + Fix 1–4 + 2 check pixel mới: 0 pixel đỏ ở vùng số mũ cũ; 0 pixel gần-trắng dọc đường chéo ống vòi cũ; kiểm bằng mắt crop card 1 + strip).
+
+## Fix 7 (commit sau 3ca2fe3, builder session mới)
+
+- **Fix 7 — nhãn EXPECTED/ACTUAL cho chart jobs (card 5):** P6.1f có 2 nhãn này, P6.3 làm mất khi rebuild. Chỉ sửa trong hàm `jobs` của `draw-p6.3.mjs` (2 dòng `txt` mới, vị trí tính bằng `measureText`, không hardcode): `EXPECTED` 7px `#5c6670` ngay sau `+86,000`, cùng dòng, trên đường đứt nét; `ACTUAL` 7px đỏ `C.red` ngay trước `−6,000`, cùng baseline. Số/màu đường/vị trí chart/headline/body/pill/tag card 5 giữ nguyên.
+- **Bản render mới:** `entry-p6.3-1e23293b.png` — 1024×1024, 391.186 byte, sha256 `1e23293b985bca23e45e5045f9a270f1c9b637025e84af97eaf2bfba50492660` (+ bản 300px `entry-p6.3-1e23293b-300px.png`, 78.390 byte). Render 2 lần byte-identical.
+- **Verify:** `node verify-p6.3.mjs` → **92 passed, 0 failed — ALL CHECKS PASSED** (92 check cũ vẫn pass). Diff pixel vs `entry-p6.3-8bfa2bad.png`: 301 px, bbox x[237..276] y[420..464], **0 px ngoài art card 5** (178,416,161,50). Kiểm bằng mắt crop card 5 phóng 6×: đủ 2 nhãn, đọc được, không đè đường/mũi tên/chip tag, không tràn card (dấu `+` của `+86,000` khuất sau badge số 5 và `−6,000` sát mép dưới là trạng thái cũ từ trước Fix 7, không đổi).
