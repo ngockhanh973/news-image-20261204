@@ -309,7 +309,10 @@ function drawMasthead(ctx) {
 // ---- numbers strip ----
 function drawStrip(ctx) {
   const y0 = 106, y1 = 168;
-  ctx.fillStyle = '#FFFFFF';
+  // pale blue-grey band (same tone as the map sea #DCE8F0): strip reads as its
+  // own band, separated from the white card area below. Kept PALE on purpose —
+  // the red/navy 29px numbers and grey 9.5px labels must stay crisp.
+  ctx.fillStyle = '#E8EEF4';
   ctx.fillRect(0, y0, W, y1 - y0);
   // label block
   font(ctx, 11, 'NewsSans', 700);
