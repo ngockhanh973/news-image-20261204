@@ -59,3 +59,15 @@ grader reads. Standard library only, no network, no clock, no randomness.
 node main.ts   # writes /output/entry.png
 node main.ts out.png   # custom output path
 ```
+
+## P4c
+
+P4c (branch `p4c-fix-rbi-kospi`) repaints two regions of P4b and nothing
+else. Card 10 gets its white chart pill back, now reading the corrected
+"−5,01%" to match the strip and the body. Card 12's headline gains the
+hike's starting level: its second line reads "5.50%→6.00%". The RBI
+direction needed no correction — card 12 already said hike in every
+element (HIKES, raises, up arrow), and no other part of the page
+mentions the RBI. The picture is 458,919 bytes, sha256 recorded in
+main.ts; a pixel diff against P4b finds 1,188 changed pixels, all inside
+the two repair boxes. Full record: P4C.md.
