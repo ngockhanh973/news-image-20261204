@@ -925,15 +925,19 @@ const PINS_LL = [
 const PINS = PINS_LL.map(([lon, lat, dx, dy]) => { const [x, y] = ll(lon, lat); return [x + dx, y + dy]; });
 
 function drawMapAndAlso(ctx) {
-  // section headers
-  font(ctx, 11, 'NewsSans', 700);
+  // section headers — navy bar, white/gold text (ade-alam top-1 style):
+  // one continuous bar across the whole bottom section; text sits on it.
+  // Bar y 748..768: clear of the map panel (py 770) and of the cards above.
   ctx.fillStyle = NAVY;
+  ctx.fillRect(M, 748, W - 2 * M, 20);
+  font(ctx, 11, 'NewsSans', 700);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillText('THE DAY ON THE MAP', M, 760);
   ctx.fillText('ALSO ON FRIDAY 4 DECEMBER', 372, 760);
   font(ctx, 9, 'NewsSans', 700);
-  ctx.fillStyle = GREY;
+  ctx.fillStyle = '#B9C6D6';
   ctx.fillText('PINS 1–13', 356 - tw(ctx, 'PINS 1–13'), 760);
-  ctx.fillStyle = RED;
+  ctx.fillStyle = GOLD;
   font(ctx, 11, 'NewsSans', 700);
   ctx.fillText('20 MORE', 1012 - tw(ctx, '20 MORE'), 760);
   // map panel: pale-blue sea (reference map), beige continents, true shapes
