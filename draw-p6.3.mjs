@@ -847,8 +847,15 @@ function renderFooter(ctx) {
   const y0 = LAYOUT.footer.y;
   fillRect(ctx, 8, y0, LAYOUT.CW, 2, C.red);
   let y = y0 + 14;
-  txt(ctx, FOOTER.datecheck, 8, y, '10px DVSB', C.ink); y += 13;
-  txt(ctx, FOOTER.leftout, 8, y, '8.5px DVS', C.ink); y += 14;
+  // Fix 4: footer labels bold red (#c8102e, like P4b); the rest of each line
+  // keeps its old ink colour/weight. Content strings untouched — the labels
+  // are split off FOOTER.datecheck / FOOTER.leftout by length.
+  const DC_LABEL = 'DATE CHECK';
+  const LO_LABEL = 'LEFT OUT AS OTHER DAYS\u2019 NEWS:';
+  let x = drawRun(ctx, DC_LABEL, 8, y, '10px DVSB', C.red);
+  drawRun(ctx, FOOTER.datecheck.slice(DC_LABEL.length), x, y, '10px DVSB', C.ink); y += 13;
+  x = drawRun(ctx, LO_LABEL, 8, y, '8.5px DVSB', C.red);
+  drawRun(ctx, FOOTER.leftout.slice(LO_LABEL.length), x, y, '8.5px DVS', C.ink); y += 14;
   // legend with colour chips
   const items = [
     ['CONFIRMED', C.pillGreen], ['OFFICIAL', C.pillNavy],

@@ -274,6 +274,69 @@ check('two columns end at same height on pixels (+/-4px)', Math.abs(inkAlso - in
 // map geometry untouched: same box as before the fix (x 12, y ~757.2, w 322)
 check('map box unchanged (x 12, y 757.2, w 322)', Math.abs(mapBox().x - 12) < 0.01 && Math.abs(mapBox().y - 757.15) < 0.5 && Math.abs(mapBox().w - 322) < 0.01, `x=${mapBox().x.toFixed(2)} y=${mapBox().y.toFixed(2)} w=${mapBox().w.toFixed(2)}`);
 
+console.log('== 12. footer labels bold red (Fix 4) ==');
+// label strings (must match the split in renderFooter exactly)
+const DC_LABEL = 'DATE CHECK';
+const LO_LABEL = 'LEFT OUT AS OTHER DAYS\u2019 NEWS:';
+check('footer label constants match FOOTER strings',
+  FOOTER.datecheck.startsWith(DC_LABEL) && FOOTER.leftout.startsWith(LO_LABEL));
+// widths with the real render fonts: bold label + old-weight rest must fit 1008px
+mctx.font = '10px DVSB';
+const dcW = mctx.measureText(DC_LABEL).width + mctx.measureText(FOOTER.datecheck.slice(DC_LABEL.length)).width;
+mctx.font = '8.5px DVSB';
+const loLabelW = mctx.measureText(LO_LABEL).width;
+mctx.font = '8.5px DVS';
+const loW2 = loLabelW + mctx.measureText(FOOTER.leftout.slice(LO_LABEL.length)).width;
+check('DATE CHECK line fits 1008px with bold red label', dcW <= 1008, `width=${dcW.toFixed(1)}px`);
+check('LEFT OUT line fits 1008px with bold red label', loW2 <= 1008, `width=${loW2.toFixed(1)}px`);
+// bold check on a scratch canvas: bold glyphs carry strictly more ink than regular
+function inkCount(s, font) {
+  const sc = createCanvas(400, 40); const sx = sc.getContext('2d');
+  sx.font = font; sx.fillStyle = '#000'; sx.fillText(s, 2, 28);
+  const d = sx.getImageData(0, 0, 400, 40).data;
+  let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+  return n;
+}
+const dcBold = inkCount(DC_LABEL, '10px DVSB'), dcReg = inkCount(DC_LABEL, '10px DVS');
+const loBold = inkCount(LO_LABEL, '8.5px DVSB'), loReg = inkCount(LO_LABEL, '8.5px DVS');
+check('DATE CHECK label is bold (more ink than regular)', dcBold > dcReg * 1.1, `bold=${dcBold} regular=${dcReg}`);
+check('LEFT OUT label is bold (more ink than regular)', loBold > loReg * 1.1, `bold=${loBold} regular=${loReg}`);
+// pixel checks on the rendered image: label glyphs are red #c8102e,
+// the rest of each line is dark ink with zero red pixels.
+// baselines: datecheck y0+14 = 968, leftout y0+14+13 = 981 (y0 = 954).
+const isRedPx2 = (d) => d[0] >= 120 && (d[0] - d[1]) >= 40 && (d[0] - d[2]) >= 40;
+const isDarkPx = (d) => d[0] < 110 && d[1] < 110 && d[2] < 110;
+function scanBox(x0, x1, y0b, y1b) {
+  let red = 0, dark = 0, best = null, bestScore = -1;
+  for (let yy = y0b; yy <= y1b; yy++) {
+    for (let xx = x0; xx <= x1; xx++) {
+      const d = pctx.getImageData(xx, yy, 1, 1).data;
+      if (isRedPx2(d)) red++;
+      if (isDarkPx(d)) dark++;
+      const sc = (d[0] - d[1]) + (d[0] - d[2]);
+      if (sc > bestScore) { bestScore = sc; best = [d[0], d[1], d[2]]; }
+    }
+  }
+  return { red, dark, best };
+}
+mctx.font = '10px DVSB';
+const dcLabelW = mctx.measureText(DC_LABEL).width;
+const dcBox = scanBox(8, Math.ceil(8 + dcLabelW), 958, 969);
+check('DATE CHECK label pixels are red #c8102e',
+  dcBox.red > 20 && near(dcBox.best, [200, 16, 46], 15),
+  `redPx=${dcBox.red} reddest=${JSON.stringify(dcBox.best)}`);
+const dcRest = scanBox(Math.floor(8 + dcLabelW) + 1, 1016, 958, 970);
+check('DATE CHECK rest is dark ink, zero red', dcRest.red === 0 && dcRest.dark > 50,
+  `redPx=${dcRest.red} darkPx=${dcRest.dark}`);
+const loBox = scanBox(8, Math.ceil(8 + loLabelW), 973, 982);
+check("LEFT OUT label pixels are red #c8102e",
+  loBox.red > 20 && near(loBox.best, [200, 16, 46], 15),
+  `redPx=${loBox.red} reddest=${JSON.stringify(loBox.best)}`);
+const loRest = scanBox(Math.floor(8 + loLabelW) + 1, 1016, 973, 983);
+check('LEFT OUT rest is dark ink, zero red', loRest.red === 0 && loRest.dark > 50,
+  `redPx=${loRest.red} darkPx=${loRest.dark}`);
+check('footer red rule still at y 954', near(px(500, 954), [200, 16, 46], 12));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) { console.log('FAILED:', fails.join(', ')); process.exit(1); }
 console.log('ALL CHECKS PASSED');
