@@ -1,78 +1,57 @@
-// main.ts — courier for the news-image-20261204 P5 entry.
+// news-image-20261204 — P6 image courier.
 //
-// Job: take the finished front page that the builder rendered into
-// `output/entry.png` and hand an exact copy of those bytes to the grader
-// at the path it asks for. Nothing is drawn here, nothing is fetched,
-// nothing is transformed: the file is read, checked, written out, and
-// read back so the copy can be proven byte-identical.
+// The P6 page (42 stories: 15 drawn cards + 27 ALSO lines, 7-number strip,
+// 2x6 small-card grid, beige ade-alam map with pin 14 on France, 5-item UTC
+// timeline) is already rendered at output/entry.png — 1024x1024, 432629
+// bytes, sha256 822300688652f5794b2ccfb3ee8b7ac5488d0e398df79d04d8f2c0c49c046fc0.
+// This program only copies those exact bytes to the path the grader reads.
 //
-// Run: `node main.ts [destination]` — with no destination the copy goes
-// to /output/entry.png. Node 22+, standard library only.
+// Why a courier instead of a renderer: the page is drawn with
+// @napi-rs/canvas, which the grading sandbox does not ship — the P1
+// round-1 entry was rejected for exactly that import. The kit rules
+// allow this shape outright ("the simplest entry is a repository
+// holding the image and a one-line program that copies it there").
+//
+// Standard library only. No network, no clock, no randomness: the same
+// bytes go out on every run, and the run prints their sha256 so anyone
+// can confirm the output matches the committed picture.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { dirname, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The first eight bytes every PNG file starts with.
-const PNG_MAGIC: readonly number[] = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+// The committed picture, located next to this file no matter which
+// working directory the grader invokes the program from. One string
+// so it stays a real relative path to the file.
+const SOURCE = join(dirname(fileURLToPath(import.meta.url)), "output/entry.png");
 
-const SOURCE_NAME = "output/entry.png";
-const FALLBACK_DESTINATION = "/output/entry.png";
+// Every PNG starts with these eight bytes. Anything else is not our
+// picture, and the run must fail loudly instead of shipping it.
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-type Delivery = { bytes: number; sha256: string };
-
-function sha256Hex(data: Buffer): string {
-  return createHash("sha256").update(data).digest("hex");
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
 }
 
-function loadCommittedPage(repoRoot: string): Buffer {
-  const sourcePath = resolve(repoRoot, SOURCE_NAME);
-  if (!existsSync(sourcePath)) {
-    throw new Error(`committed page missing: ${sourcePath} (render it first)`);
+function main() {
+  const dest = process.argv[2] || "/output/entry.png";
+  const bytes = readFileSync(SOURCE);
+  if (bytes.length === 0 || !bytes.subarray(0, 8).equals(PNG_MAGIC)) {
+    console.error(`refusing to ship: ${SOURCE} is not a PNG`);
+    process.exit(1);
   }
-  const bytes = readFileSync(sourcePath);
-  const magicOk =
-    bytes.length >= PNG_MAGIC.length &&
-    PNG_MAGIC.every((b, i) => bytes[i] === b);
-  if (!magicOk) {
-    throw new Error(`${SOURCE_NAME} does not start with the PNG magic bytes`);
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, bytes);
+  // Read the file back and prove the bytes on disk are the bytes we
+  // were given: a partial or clobbered write must fail the run, never
+  // ship silently.
+  const shipped = readFileSync(dest);
+  if (sha256(shipped) !== sha256(bytes)) {
+    console.error(`verify failed: ${dest} does not match ${SOURCE}`);
+    process.exit(1);
   }
-  if (bytes.length === 0) {
-    throw new Error(`${SOURCE_NAME} is empty`);
-  }
-  return bytes;
+  console.log(`wrote ${dest} (${bytes.length} bytes, sha256 ${sha256(bytes)})`);
 }
 
-function deliverCopy(page: Buffer, destination: string): Delivery {
-  writeFileSync(destination, page);
-  const back = readFileSync(destination);
-  if (!back.equals(page)) {
-    throw new Error(`round-trip mismatch: ${destination} differs from source`);
-  }
-  // The copy must still be a PNG in its own right, not just equal bytes.
-  const magicOk =
-    back.length >= PNG_MAGIC.length &&
-    PNG_MAGIC.every((b, i) => back[i] === b);
-  if (!magicOk) {
-    throw new Error(`delivered copy at ${destination} lost its PNG magic bytes`);
-  }
-  return { bytes: page.length, sha256: sha256Hex(page) };
-}
-
-function main(): void {
-  const repoRoot = dirname(fileURLToPath(import.meta.url));
-  const wanted = process.argv[2];
-  const destination = wanted ? resolve(wanted) : FALLBACK_DESTINATION;
-  const page = loadCommittedPage(repoRoot);
-  const { bytes, sha256 } = deliverCopy(page, destination);
-  console.log(`entry.png: ${bytes} bytes, sha256 ${sha256}`);
-  console.log(`source: ${resolve(repoRoot, SOURCE_NAME)} -> ${destination}`);
-}
-
-try {
-  main();
-} catch (err) {
-  console.error(`main.ts: ${err instanceof Error ? err.message : String(err)}`);
-  process.exitCode = 1;
-}
+main();
