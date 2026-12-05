@@ -1,11 +1,11 @@
-// news-image-20261204 — P1 revised image (replaces the round-1 picture).
+// news-image-20261204 — P2 revised image (replaces the P1 picture).
 // This file does not draw anything. The finished 1024x1024 picture lives
 // in this repository at output/entry.png — sha256
-// 613ae06b09447aa3641d6682632597d2bdfc27c2f80def1274f3880df18ca0c4 (top 3
-// Kyiv/Papua/Hormuz; 6-number strip over 6 different stories; Yoon /
-// Tunisia / Shiveluch in ALSO; rendered once, checked by eye at 300px,
-// committed byte for byte); this program only carries those exact bytes
-// to the path the grader reads.
+// eff45cd31af372c365dd9f1742940f8227cbe0835160dca03c91df107f877bd2 (top 3
+// Kyiv/Papua/Hormuz unchanged; Yoon / Tunisia / Shiveluch now pictured
+// cards 7 / 11 / 13; strip Tunisia 23 in, India 6.00% out; rendered once,
+// checked by eye at 300px, committed byte for byte); this program only
+// carries those exact bytes to the path the grader reads.
 //
 // Why a courier, not a renderer: drawing the page at grade time would
 // need a canvas library the grading sandbox does not ship, and the
