@@ -113,3 +113,29 @@ ends at x1009, like every other tag. The masthead reads "34 STORIES",
 the ALSO band reads "21 MORE". A three-hundred-pixel reduction reads
 as clearly as P4c's, with the masthead, the strip numbers, and the
 three large cards all legible at a glance.
+
+## Tally fix (06/12, after the 682d497 commit)
+
+The three changes above fixed the masthead ("34 STORIES") and the ALSO
+band ("21 MORE") but missed the tally printed under the map: it still
+read "AMERICAS 7" and "= 33 STORIES" (12+7+7+3+3+1=33), contradicting
+the masthead's 34 — the one defect a blind judging round caught
+(0.40–0.60 loss vs P4c on that alone). Fixed by the same pixel surgery,
+on the 682d497 picture only: box 1 erases x135..141, y910..918 and draws
+"8" in DejaVu Sans Bold 8px (ink rgb(65,68,70), sampled from the "7"
+itself, background rgb(220,232,240)); box 2 erases x237..251, y924..932
+and draws "34" in DejaVu Sans Bold 9.5px, red #c8102e (14 core pixels
+exactly (200,16,46), the rest on the red-to-background AA ramp, as the
+old "33" was). The neighbouring "ASIA-PACIFIC 7" is a different count
+and is untouched. The tally now reads "AMERICAS 8 · ASIA-PACIFIC 7"
+and "= 34 STORIES", matching the masthead and the 21 ALSO briefs.
+
+Verification: two surgery runs byte-identical (466,233 bytes, sha256
+8543ef6a600ecf8b37e887661b6d4960843f54f8a1eb97b9b1c772e6a0393c23). A pixel
+diff against 682d497 finds 114 changed pixels — 39 in the "8" box, 75
+in the "34" box — and 0 outside them. Both new glyphs match a fresh
+reference render of the same font/size/baseline at IoU 1.000, and no
+old-glyph ink survives in either box. Guard zones at zero diff:
+masthead tally box, ALSO band "21" box, ALSO list, footer, map above
+the tally, strip + cards. `main.ts` still runs and ships exactly these
+bytes (courier unchanged, only its recorded sha256 and comment).

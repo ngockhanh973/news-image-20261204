@@ -3,8 +3,8 @@
 // stays the safety net; P4b at a2ee47c was judged to beat P4 2-0). P4c
 // restored the KOSPI chart pill as "−5,01%" and put the RBI hike's
 // from-level on card 12 ("5.50%→6.00%"); full record: P4C.md.
-// P4c-nvidia changes exactly three things, all by pixel surgery on the
-// P4c PNG:
+// P4c-nvidia changes exactly three things, plus one tally fix (item 4),
+// all by pixel surgery on the P4c PNG:
 //   1. ALSO gains story 34: "34. NVIDIA — Misses SEC deadline; first
 //      since 2006" (SEMAFOR), P6.1's wording verbatim — NVIDIA missed its
 //      SEC quarterly-filing deadline, the first since September 2006
@@ -16,15 +16,23 @@
 //      ALSO list now holds 21 briefs, 14-34.
 //   2. Masthead tally "33 STORIES" -> "34 STORIES".
 //   3. ALSO band "20 MORE" -> "21 MORE".
+//   4. (Tally fix, 06/12) The map tally below the map was missed by the
+//      three changes above: it still read "AMERICAS 7" and "= 33 STORIES"
+//      (12+7+7+3+3+1=33) against the masthead's 34. Two more boxes, same
+//      surgery: "7" -> "8" (erase x135..141, y910..918, DejaVu Sans Bold
+//      8px, ink sampled from the "7" itself) and red "33" -> "34" (erase
+//      x237..251, y924..932, DejaVu Sans Bold 9.5px, #c8102e). The
+//      "ASIA-PACIFIC 7" next to it is a different count and is untouched.
 // The footer states no total, so it is untouched; the strip (2 / 64 / 5 /
 // −6,000 / −5,01% / 23), the 13 cards, the KOSPI pill "−5,01%", the India
 // headline "5.50%→6.00%", the map and the footer text are all P4c's.
 // The finished picture lives in this repository at output/entry.png —
-// sha256 ab2a2683d475d8234dcdd92171965dd5caf8dbc601924f1182ad4db7d38a4319
-// (466,117 bytes, 1024x1024). A pixel diff against P4c finds 18,245
-// changed pixels, all inside the three boxes above and none outside
-// them; two runs of the surgery render byte-identical bytes. This
-// program only carries those exact bytes to the path the grader reads.
+// sha256 8543ef6a600ecf8b37e887661b6d4960843f54f8a1eb97b9b1c772e6a0393c23
+// (466,233 bytes, 1024x1024). A pixel diff against P4c-nvidia (682d497)
+// finds 114 changed pixels, all inside the two tally boxes above and
+// none outside them; two runs of the surgery render byte-identical bytes.
+// (Against P4c the diff is 18,359 pixels: the 18,245 above plus these 114.)
+// This program only carries those exact bytes to the path the grader reads.
 //
 // Why a courier, not a renderer: drawing the page at grade time would need
 // a canvas library the grading sandbox does not ship, and an earlier entry
