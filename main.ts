@@ -732,28 +732,165 @@ function drawSmallCard(ctx, c, x, y, w, h, art) {
 }
 
 // ---- map + ALSO ----
-const CONTINENTS = [
-  [[10, 20], [34, 8], [64, 10], [80, 22], [72, 36], [60, 44], [46, 54], [32, 50], [16, 40]], // N America
-  [[80, 6], [94, 4], [98, 12], [86, 16]], // Greenland
-  [[60, 62], [80, 58], [94, 70], [88, 96], [72, 112], [62, 92], [56, 74]], // S America
-  [[160, 16], [180, 12], [192, 20], [186, 32], [170, 36], [158, 28]], // Europe
-  [[160, 44], [184, 42], [198, 52], [194, 76], [178, 96], [166, 78], [158, 58]], // Africa
-  [[192, 14], [262, 8], [322, 16], [332, 34], [314, 52], [282, 60], [252, 66], [232, 52], [214, 40], [198, 28]], // Asia
-  [[288, 88], [320, 84], [330, 96], [314, 108], [292, 102]], // Australia
+// ---- world map: continents as [lon, lat] polygons (true shapes, equirectangular)
+// Panel: x = M..M+344, y = 782..948. Land area: local 336 x 122, lon -180..180,
+// lat 85..-55 — so every coastline point is a real geographic coordinate and
+// the shapes read as North/South America, Africa, Eurasia, Australia at a glance.
+const MAP_OX = M + 4, MAP_OY = 782 + 4;
+const ll = (lon, lat) => [MAP_OX + (lon + 180) / 360 * 336, MAP_OY + (85 - lat) / 140 * 122];
+const NORTH_AMERICA = [
+  [-168, 66], [-165, 68], [-158, 71], [-148, 70], [-140, 70],
+  [-132, 69], [-125, 70], [-117, 69], [-110, 68], [-102, 68],
+  [-95, 69], [-90, 68], [-86, 66], [-88, 62], [-85, 58],
+  [-82, 55], [-80, 51], [-78, 55], [-76, 58], [-74, 62],
+  [-68, 60], [-64, 60], [-60, 55], [-56, 52], [-59, 49],
+  [-65, 48], [-68, 45], [-70, 42], [-74, 39], [-75, 36],
+  [-78, 33], [-81, 30], [-81, 26], [-83, 28], [-85, 29],
+  [-89, 29], [-93, 29], [-97, 26], [-97, 22], [-94, 19],
+  [-90, 18], [-87, 16], [-86, 13], [-83, 10], [-80, 8],
+  [-77, 7], [-79, 9], [-83, 10], [-86, 12], [-90, 13],
+  [-92, 15], [-95, 16], [-98, 17], [-102, 18], [-105, 20],
+  [-108, 23], [-110, 25], [-112, 28], [-114, 31], [-117, 33],
+  [-120, 35], [-122, 38], [-124, 42], [-124, 48], [-126, 50],
+  [-130, 54], [-134, 57], [-139, 60], [-145, 60], [-150, 61],
+  [-155, 58], [-160, 56], [-162, 55], [-165, 60], [-168, 66],
 ];
-// pins 1-13: [x, y] (absolute page coords), drawn DIRECTLY on the map
-// (ade-alam style: red dot, white number, no leader lines, no blue sea).
-// Europe holds 5 pins (1 Kyiv, 2 Sarov, 5 Brussels, 6 Paris, 13 Paris) in
-// ~30px of map, so the three western-Europe pins are fanned into the sea
-// around Europe — 5 NW, 6 W, 13 SW — each still relatively placed, none
-// overlapping: closest pair 17.9px apart (badge r=7, so 3.9px clear).
+const GREENLAND = [
+  [-55, 60], [-50, 64], [-52, 68], [-55, 72], [-58, 75],
+  [-55, 78], [-45, 80], [-32, 80], [-22, 76], [-22, 72],
+  [-30, 68], [-40, 65], [-50, 60], [-55, 60],
+];
+const SOUTH_AMERICA = [
+  [-77, 7], [-75, 10], [-72, 12], [-68, 11], [-62, 9],
+  [-58, 6], [-52, 5], [-50, 0], [-44, -3], [-38, -6],
+  [-35, -9], [-38, -15], [-40, -21], [-46, -25], [-50, -30],
+  [-54, -35], [-58, -39], [-62, -41], [-65, -45], [-67, -50],
+  [-69, -54], [-71, -54], [-73, -50], [-73, -44], [-72, -37],
+  [-71, -30], [-70, -22], [-70, -18], [-75, -15], [-78, -9],
+  [-80, -4], [-81, 0], [-80, 3], [-77, 7],
+];
+const AFRICA = [
+  [-17, 15], [-16, 20], [-13, 27], [-10, 31], [-6, 34],
+  [0, 36], [10, 37], [11, 34], [20, 32], [25, 32],
+  [30, 31], [32, 31], [35, 28], [38, 22], [40, 15],
+  [43, 12], [48, 11], [51, 12], [51, 10], [48, 4],
+  [44, 0], [41, -4], [40, -10], [39, -15], [37, -20],
+  [35, -24], [33, -27], [30, -31], [27, -33], [22, -35],
+  [18, -34], [16, -29], [14, -22], [12, -17], [13, -11],
+  [9, -4], [9, 0], [8, 4], [2, 6], [-4, 5],
+  [-8, 4], [-12, 7], [-15, 11], [-17, 15],
+];
+const MADAGASCAR = [
+  [44, -16], [47, -15], [50, -16], [50, -20], [47, -24],
+  [45, -25], [43, -22], [43, -18], [44, -16],
+];
+const EURASIA = [
+  [-9, 37], [-9, 43], [-2, 44], [-1, 46], [-4, 48],
+  [-2, 49], [0, 51], [3, 52], [6, 54], [8, 57],
+  [10, 58], [13, 56], [18, 56], [21, 59], [24, 60],
+  [27, 64], [30, 68], [33, 70], [40, 68], [45, 68],
+  [50, 69], [56, 69], [62, 70], [68, 71], [74, 72],
+  [80, 73], [88, 74], [96, 76], [104, 77], [112, 74],
+  [120, 73], [128, 71], [136, 72], [144, 72], [152, 70],
+  [158, 69], [163, 66], [170, 66], [178, 65], [170, 61],
+  [162, 59], [157, 53], [151, 59], [142, 54], [140, 47],
+  [135, 43], [130, 42], [127, 39], [124, 40], [122, 38],
+  [120, 33], [122, 30], [121, 27], [118, 24], [112, 22],
+  [108, 19], [106, 11], [105, 9], [104, 3], [102, 2],
+  [100, 6], [99, 10], [98, 14], [95, 16], [92, 21],
+  [89, 22], [86, 20], [82, 17], [80, 14], [77, 8],
+  [75, 12], [73, 19], [70, 22], [66, 25], [61, 25],
+  [57, 26], [56, 24], [58, 22], [57, 19], [55, 17],
+  [52, 15], [48, 14], [44, 13], [43, 12], [40, 14],
+  [39, 17], [38, 21], [37, 25], [36, 28], [35, 31],
+  [36, 36], [33, 36], [30, 36], [27, 37], [28, 41],
+  [31, 44], [34, 45], [37, 45], [39, 44], [41, 42],
+  [39, 41], [36, 41], [33, 41], [30, 41], [28, 41],
+  [27, 39], [26, 39], [23, 40], [20, 40], [19, 42],
+  [16, 44], [13, 45], [14, 42], [16, 41], [18, 40],
+  [16, 38], [15, 40], [13, 41], [11, 43], [10, 44],
+  [8, 44], [6, 43], [3, 43], [0, 40], [-2, 37],
+  [-6, 36], [-9, 37],
+];
+const UK = [
+  [-5, 50], [-3, 53], [-5, 55], [-4, 58], [-2, 57],
+  [0, 53], [1, 51], [-2, 50], [-5, 50],
+];
+const IRELAND = [
+  [-10, 52], [-8, 55], [-6, 55], [-6, 52], [-8, 51], [-10, 52],
+];
+const ICELAND = [
+  [-22, 64], [-18, 66], [-15, 66], [-14, 64], [-18, 63], [-22, 64],
+];
+const JAPAN = [
+  [130, 31], [133, 34], [136, 35], [139, 38], [141, 41],
+  [144, 44], [142, 42], [139, 38], [136, 35], [133, 33], [130, 31],
+];
+const BORNEO = [
+  [109, 1], [112, 4], [116, 6], [118, 3], [117, -2],
+  [114, -4], [110, -2], [109, 1],
+];
+const SUMATRA = [
+  [95, 5], [98, 2], [100, 0], [102, -2], [104, -4],
+  [106, -6], [104, -5], [101, -1], [99, 2], [95, 5],
+];
+const JAVA = [
+  [105, -6], [110, -7], [114, -8], [112, -8], [108, -7], [105, -6],
+];
+const NEW_GUINEA = [
+  [131, -1], [136, -2], [140, -3], [145, -5], [148, -7],
+  [146, -8], [141, -8], [137, -6], [133, -4], [131, -1],
+];
+const SULAWESI = [
+  [119, 0], [121, 1], [123, 0], [121, -2], [120, -4], [119, -1], [119, 0],
+];
+const PHILIPPINES = [
+  [120, 18], [122, 16], [122, 12], [124, 8], [122, 7],
+  [121, 11], [120, 14], [120, 18],
+];
+const CUBA = [
+  [-85, 22], [-80, 23], [-75, 21], [-74, 20], [-78, 21], [-83, 22], [-85, 22],
+];
+const HISPANIOLA = [
+  [-74, 20], [-72, 20], [-71, 19], [-72, 18], [-74, 19], [-74, 20],
+];
+const AUSTRALIA = [
+  [114, -22], [113, -26], [115, -31], [115, -35], [118, -35],
+  [124, -33], [129, -32], [132, -32], [135, -35], [137, -35],
+  [140, -38], [144, -38], [147, -39], [150, -37], [153, -32],
+  [153, -27], [151, -24], [146, -19], [143, -15], [142, -11],
+  [137, -12], [134, -12], [131, -12], [127, -14], [124, -15],
+  [121, -17], [117, -20], [114, -22],
+];
+const TASMANIA = [
+  [145, -41], [147, -41], [148, -42], [147, -43], [146, -43], [145, -42], [145, -41],
+];
+const NEW_ZEALAND = [
+  [167, -45], [170, -42], [173, -40], [176, -38], [178, -37],
+  [175, -40], [172, -42], [168, -45], [167, -46], [167, -45],
+];
+const LAND = [NORTH_AMERICA, GREENLAND, SOUTH_AMERICA, AFRICA, MADAGASCAR, EURASIA, UK, IRELAND, ICELAND, JAPAN, BORNEO, SUMATRA, JAVA, NEW_GUINEA, SULAWESI, PHILIPPINES, CUBA, HISPANIOLA, AUSTRALIA, TASMANIA, NEW_ZEALAND];
+// pins 1-13: [lon, lat, dx, dy] — dx/dy is a small nudge in local map px so the
+// clusters stay readable (badge r=7 needs centres >=15px apart). Europe holds
+// 5 pins (1 Kyiv, 2 Sarov, 5 Brussels, 6 Paris, 13 Paris): 5 NW, 6 W, 13 SW
+// of their true spots; 3/8/10 share the US east coast (3 NW, 8 S, 10 NE).
 // Pins 6 and 13 both mark Paris (see caption under the map).
-const PINS = [
-  [194, 818], [224, 800], [54, 816],
-  [238, 836], [166, 794], [158, 810],
-  [334, 866], [58, 838], [216, 832],
-  [74, 822], [86, 856], [258, 844], [166, 826],
+const PINS_LL = [
+  [30.5, 50.4, 0, 0],      // 1 Kyiv
+  [43.3, 54.9, 10, -4],    // 2 Sarov
+  [-77.0, 38.9, -8, -4],   // 3 US jobs (Washington)
+  [57.0, 25.5, 0, 0],      // 4 F-16 / Hormuz
+  [4.35, 50.85, -10, -13], // 5 EU defence (Brussels)
+  [2.35, 48.85, -20, -3],  // 6 Macron (Paris)
+  [138.9, -4.1, 0, 0],     // 7 Papua riots (Wamena)
+  [-77.0, 38.9, -4, 14],   // 8 Bolton (Washington)
+  [34.25, 31.3, 0, 0],     // 9 Gaza peace force (Rafah)
+  [-74.0, 40.7, 6, -4],    // 10 Markets (New York)
+  [-47.9, -15.8, 0, 0],    // 11 Brazil (Brasilia)
+  [77.2, 28.6, 0, 0],      // 12 India (New Delhi)
+  [2.35, 48.85, -8, 13],   // 13 France (Paris)
 ];
+const PINS = PINS_LL.map(([lon, lat, dx, dy]) => { const [x, y] = ll(lon, lat); return [x + dx, y + dy]; });
 
 function drawMapAndAlso(ctx) {
   // section headers
@@ -767,25 +904,29 @@ function drawMapAndAlso(ctx) {
   ctx.fillStyle = RED;
   font(ctx, 11, 'NewsSans', 700);
   ctx.fillText('18 MORE', 1012 - tw(ctx, '18 MORE'), 772);
-  // map panel
+  // map panel: pale-blue sea (reference map), beige continents, true shapes
   const px = M, py = 782, pw = 344, ph = 166;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#DCE8F0';
   ctx.fillRect(px, py, pw, ph);
   ctx.lineWidth = 1; ctx.strokeStyle = LINE;
   ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-  // no sea fill: ade-alam style — beige continents float on white
-  const ox = px + 4, oy = py + 4;
+  // faint dotted graticule: tropics + equator (reference map)
+  ctx.strokeStyle = 'rgba(110, 140, 170, 0.5)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 4]);
+  for (const lat of [23.5, 0, -23.5]) {
+    const gy = ll(0, lat)[1];
+    ctx.beginPath(); ctx.moveTo(px + 1, gy); ctx.lineTo(px + pw - 1, gy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
   ctx.fillStyle = '#E3D6B8';
   ctx.strokeStyle = '#B59F6E';
   ctx.lineWidth = 1;
-  for (const poly of CONTINENTS) {
+  for (const poly of LAND) {
     ctx.beginPath();
-    poly.forEach(([dx, dy], i) => i === 0 ? ctx.moveTo(ox + dx, oy + dy) : ctx.lineTo(ox + dx, oy + dy));
+    poly.forEach(([lon, lat], i) => { const [x, y] = ll(lon, lat); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  // SE Asia islands
-  ctx.beginPath(); ctx.ellipse(ox + 272, oy + 74, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(ox + 284, oy + 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   // pins: red dots with white numbers, placed directly on the map
   for (let i = 0; i < 13; i++) {
     const [bx, by] = PINS[i];
@@ -799,8 +940,10 @@ function drawMapAndAlso(ctx) {
   }
   font(ctx, 8, 'NewsSans', 700);
   ctx.fillStyle = GREY;
-  ctx.fillText('KYIV', 202, 822);
-  ctx.fillText('PAPUA', 296, 870);
+  ctx.textAlign = 'right';
+  ctx.fillText('KYIV', 204, 820);
+  ctx.fillText('PAPUA', 305, 868);
+  ctx.textAlign = 'left';
   // caption: which pins match which stories (ade-alam style)
   font(ctx, 8, 'NewsSans', 400, 'italic');
   ctx.fillStyle = GREY;
