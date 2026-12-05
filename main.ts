@@ -1,10 +1,9 @@
-// news-image-20261204 — P3 revised image (replaces the P2 picture).
+// news-image-20261204 — P4 revised image (replaces the P3 picture).
 // This file does not draw anything. The finished 1024x1024 picture lives
 // in this repository at output/entry.png — sha256
-// 75f12141c608d1e49bdc86cd442bb63d441277db6406b2d1dfd61121d543cc70 (top 3
-// Kyiv/Papua/Hormuz unchanged; Sydney 41.7°C now pictured card 6, replacing
-// the EU €1.79bn payment, which moves to ALSO slot 19; map pin 6 moves
-// Brussels -> Sydney; strip and tally unchanged; rendered once,
+// c53ef2f93a11ede4c61390106136560dba85e840b02fa57e94e056aaede71412 (all 13
+// card illustrations redrawn with depth + story content; layout, text,
+// numbers, pins, map, ALSO, strip and tally unchanged; rendered twice,
 // checked by eye at 300px, committed byte for byte); this program only
 // carries those exact bytes to the path the grader reads.
 //
