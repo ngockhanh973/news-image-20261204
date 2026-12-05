@@ -906,7 +906,7 @@ const LAND = [NORTH_AMERICA, GREENLAND, SOUTH_AMERICA, AFRICA, MADAGASCAR, EURAS
 // clusters stay readable (badge r=7 needs centres >=15px apart). Europe holds
 // 5 pins (1 Kyiv, 2 Sarov, 5 Brussels, 6 Paris, 13 Paris): 5 NW, 6 W, 13 SW
 // of their true spots; 3/8/10 share the US east coast (3 NW, 8 S, 10 NE).
-// Pins 6 and 13 both mark Paris (see caption under the map).
+// Pins 6 and 13 both mark Paris.
 const PINS_LL = [
   [30.5, 50.4, 0, 0],      // 1 Kyiv
   [43.3, 54.9, 10, -4],    // 2 Sarov
@@ -976,23 +976,21 @@ function drawMapAndAlso(ctx) {
   ctx.fillText('KYIV', 204, 813);
   ctx.fillText('PAPUA', 305, 868);
   ctx.textAlign = 'left';
-  // caption: which pins match which stories (ade-alam style)
-  font(ctx, 8, 'NewsSans', 400, 'italic');
-  ctx.fillStyle = GREY;
-  ctx.fillText('Pins match stories 1–13. Pins 6 and 13 both mark Paris.', px + 8, py + 148);
-  // tally (must add to 33) — STAYS under the map (user correction 05/12)
+  // tally (must add to 33) — STAYS under the map (user correction 05/12);
+  // caption removed 05/12 (user: tiny text, unreadable at 300px) — tally
+  // moved up 8px to sit right under the land, no gap left behind.
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText('EUROPE 12 · AMERICAS 8 · ASIA-PACIFIC 6', px + 8, py + 156);
+  ctx.fillText('EUROPE 12 · AMERICAS 8 · ASIA-PACIFIC 6', px + 8, py + 148);
   const pre = 'MIDDLE EAST 3 · AFRICA 2 · GLOBAL 2 = ';
-  ctx.fillText(pre, px + 8, py + 170);
+  ctx.fillText(pre, px + 8, py + 162);
   font(ctx, 9.5, 'NewsSans', 700);
   const preW = tw(ctx, pre);
   ctx.fillStyle = RED;
-  ctx.fillText('33', px + 8 + preW, py + 170);
+  ctx.fillText('33', px + 8 + preW, py + 162);
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '33'), py + 170);
+  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '33'), py + 162);
   // ALSO: 2 columns (10 + 10 rows); status word appears ONLY on cards, never here (NI-F4)
   // Rows are 17.4px apart so 20 items fit the 770..944 panel; the
   // item font is 7.5px with the two lines at +6.5/+14 — still readable
