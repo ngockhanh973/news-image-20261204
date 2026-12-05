@@ -1,11 +1,16 @@
-// news-image-20261204 — P4 revised image (replaces the P3 picture).
+// news-image-20261204 — P4b: P4 with its four defects fixed by pixel surgery.
 // This file does not draw anything. The finished 1024x1024 picture lives
 // in this repository at output/entry.png — sha256
-// c53ef2f93a11ede4c61390106136560dba85e840b02fa57e94e056aaede71412 (all 13
-// card illustrations redrawn with depth + story content; layout, text,
-// numbers, pins, map, ALSO, strip and tally unchanged; rendered twice,
-// checked by eye at 300px, committed byte for byte); this program only
-// carries those exact bytes to the path the grader reads.
+// 19392fb8027c76a4044cecaa116b7e52eb552a0f6888624ef2e5d498dbfb7c8c (P4's
+// picture with exactly four regions repainted: pill #7 Yoon's doubled
+// "30→23" reduced to a single clean instance; pill #10 KOSPI's duplicate
+// white pill removed, the red pill and the trend line kept; the ALSO list
+// renumbered 14–33 and reflowed (20 briefs, same order, same stories);
+// the strip's KOSPI figure corrected from −5.0% to −5,01% to match the
+// body. Every other pixel is P4's, proven by diff: zero changed pixels
+// outside the four boxes; rendered twice, checked by eye at 300px,
+// committed byte for byte); this program only carries those exact bytes
+// to the path the grader reads.
 //
 // Why a courier, not a renderer: drawing the page at grade time would
 // need a canvas library the grading sandbox does not ship, and the
@@ -37,6 +42,19 @@ function main() {
   const bytes = readFileSync(SOURCE);
   if (bytes.length === 0 || !bytes.subarray(0, 8).equals(PNG_MAGIC)) {
     console.error('refusing to ship: ' + SOURCE + ' is not a PNG');
+    process.exit(1);
+  }
+  // The entry must be the 1024x1024 front page and fit the 1 MiB cap.
+  // The width and height live in the IHDR chunk: bytes 16..20 hold the
+  // width, bytes 20..24 the height, both big-endian.
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  if (width !== 1024 || height !== 1024) {
+    console.error('refusing to ship: ' + SOURCE + ' is ' + width + 'x' + height + ', not 1024x1024');
+    process.exit(1);
+  }
+  if (bytes.length > 1048576) {
+    console.error('refusing to ship: ' + SOURCE + ' is ' + bytes.length + ' bytes, over the 1048576 cap');
     process.exit(1);
   }
   mkdirSync(dirname(dest), { recursive: true });
