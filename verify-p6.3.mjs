@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MASTHEAD, STRIP, TIMELINE, BIG, SMALL, ALSO, PINS, TALLY, FOOTER,
-  LAYOUT, LAND, C, PILL_FILL, BAND, ALSO_PITCH, TALLY_DY,
+  LAYOUT, LAND, C, PILL_FILL, BAND, ALSO_PITCH, TALLY_DY, BIG_XS,
   onLand, render, mapBox, pinXY,
 } from './draw-p6.3.mjs';
 
@@ -26,7 +26,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // ---- collect every display string for global checks ----
 const allStrings = [
   MASTHEAD.kicker, MASTHEAD.headline, MASTHEAD.deck, ...MASTHEAD.right, MASTHEAD.corner,
-  ...STRIP.flatMap((s) => [s.v, s.sup, s.label]),
+  ...STRIP.flatMap((s) => [s.v, s.label]),
   ...TIMELINE.flatMap(([t, e]) => [t, e]),
   ...BIG.flatMap((c) => [c.kick, c.head, c.deck, c.why, c.src, c.pill]),
   ...SMALL.flatMap((c) => [c.kick, c.head, c.deck, c.src, c.pill, c.tag]),
@@ -42,7 +42,7 @@ check('43 stories, numbers 1..43 exactly once', nums.length === 43 && nums.every
 console.log('== 2. strip: 7 numbers, order, values, labels, superscripts ==');
 check('strip order/values', eq(STRIP.map((s) => s.v), ['2', '64', '5', '\u22126,000', '4.0%', '\u22125.01%', '23']));
 check('strip labels', eq(STRIP.map((s) => s.label), ['killed in Kyiv', 'killed in Papua', 'dead at Sarov', 'US jobs in Nov', 'US jobless rate', 'KOSPI dives', 'dead in Tunisia']));
-check('strip superscripts', eq(STRIP.map((s) => s.sup), ['1', '2', '4', '5', '5', '10', '13']));
+check('strip has NO superscripts (Fix 5)', STRIP.every((s) => !('sup' in s)));
 check('strip red flags (jobs, KOSPI only — 4.0% is not negative)', eq(STRIP.map((s) => s.red), [false, false, false, true, false, true, false]));
 
 console.log('== 3. timeline ==');
@@ -175,10 +175,10 @@ check('timeline pixel is teal #0e7a6d', near(px(500, LAYOUT.timeline.y + 10), [1
 check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 230]));
 // Fix 3 (pixels): exactly 2 strip values are red (the negatives), the other 5 navy.
 // Scan each cell's value-glyph box only (same geometry as renderStrip:
-// value baseline strip.y+30, 28px DVSB, centred with -6 offset; the red
-// superscript sits right of the value box, the label below it, so neither
-// enters the scan). Red = #c8102e, navy = #0f2a4a (anti-aliased edges count
-// via loose channel tests, not exact equality).
+// value baseline strip.y+30, 28px DVSB, centred in its cell — Fix 5 removed
+// the -6 left shift that only existed to leave room for the sup glyph).
+// Red = #c8102e, navy = #0f2a4a (anti-aliased edges count via loose channel
+// tests, not exact equality).
 {
   const sy = LAYOUT.strip.y, cw = LAYOUT.CW / 7;
   const isRedPx = (d) => d[0] >= 150 && d[1] <= 110 && d[2] <= 110;
@@ -187,7 +187,7 @@ check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 23
     mctx.font = '28px DVSB';
     const vw = mctx.measureText(s.v).width;
     const cx = 8 + i * cw;
-    const x0 = Math.floor(cx + cw / 2 - vw / 2 - 6), x1 = Math.ceil(cx + cw / 2 + vw / 2 - 6);
+    const x0 = Math.floor(cx + cw / 2 - vw / 2), x1 = Math.ceil(cx + cw / 2 + vw / 2);
     let red = 0, navy = 0;
     for (let yy = sy + 8; yy <= sy + 31; yy++) {
       for (let xx = x0; xx <= x1; xx++) {
@@ -204,6 +204,48 @@ check('page corner pixel is page bg #f7f2e6', near(px(1020, 1020), [247, 242, 23
     stripColors.every((c) => c.wantRed ? (c.red > 0 && c.navy === 0) : (c.navy > 0 && c.red === 0)), detail);
   check("strip pixel colors: '4.0%' is navy, not red (Fix 3)",
     stripColors[4].navy > 0 && stripColors[4].red === 0, `4.0%: red=${stripColors[4].red} navy=${stripColors[4].navy}`);
+}
+// Fix 5 (pixels): no red superscript glyph survives in the strip. The old
+// sup sat right of each value (baseline strip.y+20, 12px, red #c8102e) —
+// scan that zone in every cell; it must hold zero red pixels now.
+{
+  const sy = LAYOUT.strip.y, cw = LAYOUT.CW / 7;
+  const isRedPx = (d) => d[0] >= 150 && d[1] <= 110 && d[2] <= 110;
+  const mctx2 = createCanvas(10, 10).getContext('2d');
+  const zoneRed = STRIP.map((s, i) => {
+    mctx2.font = '28px DVSB';
+    const vw = mctx2.measureText(s.v).width;
+    const cx = 8 + i * cw;
+    // Zone starts 2px right of the value's measured edge: the value's own
+    // anti-aliased edge never reaches here, but a surviving sup (ink from
+    // -4px to +4/+10px past the edge) would still leave red pixels in it.
+    const x0 = Math.floor(cx + cw / 2 + vw / 2 + 2), x1 = Math.ceil(cx + cw / 2 + vw / 2 + 34);
+    let red = 0;
+    for (let yy = sy + 8; yy <= sy + 24; yy++) {
+      for (let xx = x0; xx <= x1; xx++) {
+        if (isRedPx(pctx.getImageData(xx, yy, 1, 1).data)) red++;
+      }
+    }
+    return red;
+  });
+  check('strip: zero red pixels in old superscript zone (Fix 5)',
+    zoneRed.every((n) => n === 0), `red px per cell: ${zoneRed.join(',')}`);
+}
+// Fix 6 (pixels): the old pale hose diagonal in Kyiv art (card 1, from
+// 0.36w/0.76h to 0.52w/0.5h of the art box) is gone — sample along that
+// segment; no near-white pixel (all channels >= 225) may remain. The
+// segment crosses only dark building / lit yellow windows, never white.
+{
+  const bx = BIG_XS[0], by = LAYOUT.big.y, bw = LAYOUT.big.w, bh = LAYOUT.big.artH;
+  const nearWhite = (d) => d[0] >= 225 && d[1] >= 225 && d[2] >= 225;
+  let white = 0, worst = null;
+  for (let t = 0; t <= 20; t++) {
+    const fx = 0.36 + (0.52 - 0.36) * (t / 20), fy = 0.76 + (0.5 - 0.76) * (t / 20);
+    const d = pctx.getImageData(Math.round(bx + fx * bw), Math.round(by + fy * bh), 1, 1).data;
+    if (nearWhite(d)) { white++; if (!worst) worst = `t=${(t / 20).toFixed(2)} rgb=${d[0]},${d[1]},${d[2]}`; }
+  }
+  check('Kyiv art: no white streak along old hose diagonal (Fix 6)',
+    white === 0, white ? `${white} near-white samples, first ${worst}` : '0 near-white samples');
 }
 // big art height measured from the rendered pixels: scan card-1 centre column
 // down from the art top; first row matching the card background ends the art.

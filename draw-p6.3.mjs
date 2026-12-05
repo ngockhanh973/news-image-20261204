@@ -36,13 +36,13 @@ export const MASTHEAD = {
 };
 
 export const STRIP = [
-  { v: '2', sup: '1', label: 'killed in Kyiv', red: false },
-  { v: '64', sup: '2', label: 'killed in Papua', red: false },
-  { v: '5', sup: '4', label: 'dead at Sarov', red: false },
-  { v: '\u22126,000', sup: '5', label: 'US jobs in Nov', red: true },
-  { v: '4.0%', sup: '5', label: 'US jobless rate', red: false },
-  { v: '\u22125.01%', sup: '10', label: 'KOSPI dives', red: true },
-  { v: '23', sup: '13', label: 'dead in Tunisia', red: false },
+  { v: '2', label: 'killed in Kyiv', red: false },
+  { v: '64', label: 'killed in Papua', red: false },
+  { v: '5', label: 'dead at Sarov', red: false },
+  { v: '\u22126,000', label: 'US jobs in Nov', red: true },
+  { v: '4.0%', label: 'US jobless rate', red: false },
+  { v: '\u22125.01%', label: 'KOSPI dives', red: true },
+  { v: '23', label: 'dead in Tunisia', red: false },
 ];
 
 export const TIMELINE = [
@@ -365,8 +365,9 @@ const ART = {
     ctx.fillRect(x + w * 0.05, y + h * 0.8, w * 0.34, h * 0.13);
     ctx.fillRect(x + w * 0.3, y + h * 0.74, w * 0.09, h * 0.19);
     ctx.fillStyle = '#fff'; ctx.fillRect(x + w * 0.05, y + h * 0.84, w * 0.34, h * 0.03);
-    ctx.strokeStyle = '#e8e8e8'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(x + w * 0.36, y + h * 0.76); ctx.lineTo(x + w * 0.52, y + h * 0.5); ctx.stroke();
+    // Fix 6: the old pale hose diagonal (#e8e8e8, cab -> burning block) read
+    // as a stray white streak across the windows — removed; the truck, its
+    // white stripe and the flames/smoke carry the scene, like the other cards.
     circle(ctx, x + w * 0.11, y + h * 0.94, h * 0.045, '#181818');
     circle(ctx, x + w * 0.33, y + h * 0.94, h * 0.045, '#181818');
     ctx.fillStyle = '#20242c'; ctx.fillRect(x, y + h * 0.94, w, h * 0.06);
@@ -692,8 +693,9 @@ function renderStrip(ctx) {
     const vColor = s.red ? C.red : C.navy;
     ctx.font = '28px DVSB';
     const vw = ctx.measureText(s.v).width;
-    txt(ctx, s.v, cx + cw / 2 - vw / 2 - 6, y + 30, '28px DVSB', vColor, 'left');
-    txt(ctx, s.sup, cx + cw / 2 + vw / 2 - 4, y + 20, '12px DVSB', C.red, 'left');
+    // Fix 5: no superscripts any more — value centred in its cell (the old
+    // -6 left shift only existed to leave room for the sup glyph).
+    txt(ctx, s.v, cx + cw / 2 - vw / 2, y + 30, '28px DVSB', vColor, 'left');
     txt(ctx, s.label, cx + cw / 2, y + 45, '9px DVS', C.muted, 'center');
   });
 }

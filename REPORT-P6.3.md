@@ -40,3 +40,10 @@ Masthead 0–96 · Strip 98–148 · Timeline 150–172 · Big 174–408 (art 10
 - `makefun record` đã chạy trước khi viết file: HTTP 400 "does not take recorded transcripts" — bình thường với bounty này (entries upload transcript dạng bundle).
 - Ảnh tham chiếu `/tmp/p4-ref.png`, `/tmp/p62-ref.png` lúc đầu chưa có trên máy — đã lấy từ repo chính (`entry-p4-06fcfbe.png`) và worktree (`entry.png` P6.2) để xem, không đọc draw script cũ.
 - KHÔNG nộp, KHÔNG bundle transcripts (theo brief).
+
+## Fix 5+6 (commit sau 5cc0d17, builder session mới)
+
+- **Fix 5 — bỏ số mũ strip:** xóa `sup` khỏi cả 7 entry STRIP + dòng vẽ sup trong `renderStrip`; số lớn căn giữa lại trong ô (bỏ offset −6px chỉ để chừa chỗ cho sup). Giá trị/màu/thứ tự strip không đổi: 2, 64, 5, −6,000, 4.0%, −5.01%, 23; đúng 2 số đỏ (−6,000, −5.01%).
+- **Fix 6 — vệt trắng chéo art Kyiv:** xóa nét ống vòi cứu hỏa `#e8e8e8` chéo qua cửa sổ tòa nhà cháy (card 1); xe cứu hỏa + vạch trắng ngang + lửa/khói giữ nguyên, khớp phong cách các card khác.
+- **Bản render mới:** `entry-p6.3-8bfa2bad.png` — 1024×1024, 390.185 byte, sha256 `8bfa2bad4401503655aa29d21a5613276dfe3e0885548c74b969b75b5e614a9a` (+ bản 300px `entry-p6.3-8bfa2bad-300px.png`).
+- **Verify:** `node verify-p6.3.mjs` → **92 passed, 0 failed — ALL CHECKS PASSED** (56 cũ + Fix 1–4 + 2 check pixel mới: 0 pixel đỏ ở vùng số mũ cũ; 0 pixel gần-trắng dọc đường chéo ống vòi cũ; kiểm bằng mắt crop card 1 + strip).
