@@ -7,13 +7,12 @@
 //   5 dead Sarov ........... Russian Emergencies Ministry, Federal Nuclear Centre fire 4 Dec
 //   -6,000 US jobs Nov ..... BLS payrolls (forecast +86,000); jobless rate 4.0%, lowest since Jan 2025;
 //                            178,000 left the workforce; Fed votes 9 Dec
-//   64 killed Papua ........ Indonesia Police: 62 in Papua + 2 in Kendari; 69 hurt; 11,000+ displaced;
-//                            Wamena worst, 39 dead
+//   64 killed Papua ........ Indonesia Police: 62 in Papua + 2 in Kendari; 69 hurt; 11,000+ displaced
 //   EUR 1.79bn ............. European Commission, 9th payment under EUR 90bn loan (SAMP/T, drones, ammo)
 //   12 wounded Kyiv ........ Klitschko; 14 killed 2-3 Dec (city mourning)
 //   500 troops / 60 days ... Board of Peace head (Gen. Jeffers, 3 Dec); Mladenov to AP 4 Dec: "in a month"
 //   Nasdaq -2.37% .......... NYSE close 4 Dec; Nvidia -7.8% on filing delay; Bitcoin under $50,000
-//   1,000+ diary pages ..... US District Court, Bolton: 6 months, $2.25m fine, prosecutors sought 5 years
+//   1,000+ diary pages ..... US District Court, Bolton: 6 months, $2.25m fine, pension lost
 //   6 Indigenous remains ... France/AP: returned after 134 years
 //   50 bps / repo 6.00% .... Reserve Bank of India, 4 Dec
 //   Tally: EUROPE 10 + AMERICAS 9 + ASIA-PACIFIC 5 + MIDDLE EAST 3 + AFRICA 2 + GLOBAL 2 = 31 stories
@@ -37,6 +36,11 @@ const W = 1024;
 const H = 1024;
 const M = 12;            // side margin
 const CW = W - 2 * M;    // 1000 content width
+
+// Build-time guardrail: any text that would be silently cut with "…" is
+// recorded here instead, and main() fails the build (exit 1) so the cut can
+// never ship again unnoticed. The image is still written for inspection.
+const overflowErrors = [];
 
 // ---- palette ----
 const NAVY = '#0A1E3C';
@@ -85,6 +89,39 @@ function wrapFit(ctx, text, maxW, startPx, family, weight, maxLines) {
   }
   font(ctx, px, family, weight);
   return [wrap(ctx, text, maxW), px];
+}
+
+// Fit a small-card deck into at most 2 lines (line 1 full width, line 2 stops
+// before the pill). Shrinks 9 -> 8px; returns [line1, line2, px], or null.
+// A '\n' in the text forces the break, so a key phrase can stay whole
+// (card 4: "cause under investigation" must never be cut or split).
+// NEVER truncate with "…" — a null return fails the build loudly.
+function deckLines(ctx, text, maxW1, maxW2) {
+  const forced = text.split('\n');
+  for (let px = 9; px >= 8; px -= 0.5) {
+    font(ctx, px, 'NewsSans', 400);
+    if (forced.length === 2) {
+      const l1 = wrap(ctx, forced[0], maxW1);
+      const l2 = wrap(ctx, forced[1], maxW2);
+      if (l1.length === 1 && l2.length === 1) return [l1[0], l2[0], px];
+      continue;
+    }
+    const words = text.split(' ');
+    const l1 = [];
+    let w1 = 0, i = 0;
+    while (i < words.length) {
+      const ww = tw(ctx, (l1.length ? ' ' : '') + words[i]);
+      if (w1 + ww <= maxW1) { l1.push(words[i]); w1 += ww; i++; } else break;
+    }
+    const l2 = [];
+    let w2 = 0;
+    while (i < words.length) {
+      const ww = tw(ctx, (l2.length ? ' ' : '') + words[i]);
+      if (w2 + ww <= maxW2) { l2.push(words[i]); w2 += ww; i++; } else break;
+    }
+    if (i >= words.length) return [l1.join(' '), l2.join(' '), px];
+  }
+  return null;
 }
 
 function rr(ctx, x, y, w, h, r) {
@@ -186,25 +223,25 @@ const BIG = [
 const SMALL = [
   { n: 4, region: 'HORMUZ · IRAN WAR', pillLabel: 'REPORTED', pillColor: ORANGE, source: 'CENTCOM · WSJ', tag: 'PILOT SAFE',
     headline: 'F-16 DOWN NEAR HORMUZ; PILOT RESCUED',
-    deck: 'Drone boat picks up pilot after ejection off Oman; cause under investigation.' },
+    deck: 'Drone boat picks up pilot off Oman;\ncause under investigation.' },
   { n: 5, region: 'EU · DEFENCE', pillLabel: 'OFFICIAL', pillColor: NAVY, source: 'EUROPEAN COMMISSION', tag: '€1.79BN',
     headline: 'EU PAYS €1.79BN FOR UKRAINE AIR DEFENCE',
-    deck: '9th payment under €90bn loan; SAMP/T missiles, drones, ammunition.' },
+    deck: '9th payment under €90bn loan: SAMP/T, drones, ammo.' },
   { n: 6, region: 'EUROPE · DIPLOMACY', pillLabel: 'OFFICIAL', pillColor: NAVY, source: 'UK · FRANCE GOVTS', tag: 'FAKE',
     headline: 'KREMLIN READS ‘FAKE’ MACRON CALL',
-    deck: 'Russia summons UK, French envoys over transcript both capitals say is forged.' },
+    deck: 'Russia summons UK, French envoys over ‘fake’ transcript.' },
   { n: 7, region: 'INDONESIA · UNREST', pillLabel: 'OFFICIAL', pillColor: NAVY, source: 'INDONESIA POLICE', tag: '64 DEAD',
     headline: 'PAPUA RIOTS KILL 64',
-    deck: '62 in Papua, 2 in Kendari; 69 hurt, 11,000+ displaced; Wamena worst, 39 dead.' },
+    deck: '62 in Papua, 2 in Kendari; 69 hurt, 11,000+ displaced.' },
   { n: 8, region: 'US · COURTS', pillLabel: 'OFFICIAL', pillColor: NAVY, source: 'US DISTRICT COURT', tag: '6 MONTHS',
     headline: 'BOLTON GETS 6 MONTHS IN PRISON',
-    deck: 'Ex-Trump adviser shared 1,000+ pages of diary notes; $2.25m fine, pension lost; prosecutors sought 5 years.' },
+    deck: 'Shared 1,000+ diary pages; $2.25m fine, pension lost.' },
   { n: 9, region: 'GAZA · PEACE FORCE', pillLabel: 'REPORTED', pillColor: ORANGE, source: 'AP · BOARD OF PEACE', tag: '500 IN 60 DAYS',
     headline: 'GAZA FORCE ‘IN A MONTH’',
-    deck: 'Board of Peace head tells AP; 500 troops in 60 days, first in Rafah; no US troops.' },
+    deck: '500 troops in 60 days, first in Rafah; no US troops.' },
   { n: 10, region: 'US · MARKETS', pillLabel: 'OFFICIAL', pillColor: NAVY, source: 'NYSE CLOSE', tag: '−2.37%',
     headline: 'WALL ST TUMBLES ON AI FEARS',
-    deck: 'Nasdaq −2.37%; Nvidia −7.8% on filing delay; Bitcoin under $50,000.' },
+    deck: 'Nasdaq −2.37%; Nvidia −7.8%; Bitcoin under $50,000.' },
   { n: 11, region: 'VENEZUELA · POLITICS', pillLabel: 'REPORTED', pillColor: ORANGE, source: 'AP', tag: 'RETURNS',
     headline: 'GONZÁLEZ BACK IN VENEZUELA',
     deck: 'Opposition leader returns after 2 years in exile.' },
@@ -453,13 +490,17 @@ function drawBigCard(ctx, c, x, y, w, h, art) {
   const [hl, hlPx] = wrapFit(ctx, c.headline, twd, 23, 'NewsSerif', 700, 2);
   font(ctx, hlPx, 'NewsSerif', 700);
   ctx.fillStyle = INK;
-  hl.forEach((ln, i) => ctx.fillText(ln, tx, y + 172 + (i + 1) * (hlPx + 2) - 2));
-  const deckY = y + 172 + hl.length * (hlPx + 2) + 4;
+  hl.forEach((ln, i) => ctx.fillText(ln, tx, y + 168 + (i + 1) * (hlPx + 2) - 2));
+  const deckY = y + 168 + hl.length * (hlPx + 2) + 4;
   const [dl, dlPx] = wrapFit(ctx, c.deck, twd, 10.5, 'NewsSans', 400, 2);
   font(ctx, dlPx, 'NewsSans', 400);
   ctx.fillStyle = '#333333';
   dl.forEach((ln, i) => ctx.fillText(ln, tx, deckY + (i + 1) * (dlPx + 3) - 2));
-  const whyY = deckY + dl.length * (dlPx + 3) + 8;
+  // why block: headline/deck sit 4px higher than before and the gap below the
+  // deck is 11px (was 8), with 12px leading — this leaves ~3.5px of clear air
+  // above AND below the why lines, so a 2-line why ("mourning." / "vote.")
+  // no longer crowds the source line / pill at the card bottom.
+  const whyY = deckY + dl.length * (dlPx + 3) + 11;
   font(ctx, 10, 'NewsSans', 700);
   ctx.fillStyle = RED;
   const whyPre = 'WHY IT MATTERS  ';
@@ -472,7 +513,7 @@ function drawBigCard(ctx, c, x, y, w, h, art) {
   font(ctx, 10.5, 'NewsSans', 400, 'italic');
   const wl = wrap(ctx, c.why, Math.min(twd - preW, twd - whyPillW - 8));
   ctx.fillStyle = '#333333';
-  wl.forEach((ln, i) => ctx.fillText(ln, tx + (i === 0 ? preW : 0), whyY + i * 13));
+  wl.forEach((ln, i) => ctx.fillText(ln, tx + (i === 0 ? preW : 0), whyY + i * 12));
   // footer: source left, pill right
   font(ctx, 8.5, 'NewsSans', 400);
   ctx.fillStyle = GREY;
@@ -661,41 +702,32 @@ function drawSmallCard(ctx, c, x, y, w, h, art) {
   font(ctx, hlPx, 'NewsSerif', 700);
   ctx.fillStyle = INK;
   hl.forEach((ln, i) => ctx.fillText(ln, tx, y + 84 + i * 15));
-  // deck: at most 2 lines; line 2 must stop before the pill (bottom-right)
-  font(ctx, 9, 'NewsSans', 700);
+  // deck: at most 2 lines; line 2 must stop before the pill (bottom-right).
+  // deckLines shrinks 9 -> 8px until it fits; a null return means the deck
+  // is too long even at 8px — fail loudly, never truncate with "…".
+  // (pillW is measured at 8px because the pill itself is drawn at 8px.)
+  font(ctx, 8, 'NewsSans', 700);
   const pillW = tw(ctx, c.pillLabel) + 12;
-  font(ctx, 9, 'NewsSans', 400);
+  const deck = deckLines(ctx, c.deck, twd, twd - pillW - 8);
+  if (!deck) {
+    overflowErrors.push(`card ${c.n} deck overflows even at 8px: "${c.deck}"`);
+  }
+  const [dl1, dl2, dlPx] = deck || [c.deck, '', 9];
+  font(ctx, dlPx, 'NewsSans', 400);
   ctx.fillStyle = '#333333';
-  const words = c.deck.split(' ');
-  const d1 = [];
-  let w1 = 0, di = 0;
-  while (di < words.length) {
-    const ww = tw(ctx, (d1.length ? ' ' : '') + words[di]);
-    if (w1 + ww <= twd) { d1.push(words[di]); w1 += ww; di++; } else break;
-  }
-  const d2 = [];
-  let w2 = 0;
-  while (di < words.length) {
-    const ww = tw(ctx, (d2.length ? ' ' : '') + words[di]);
-    if (w2 + ww <= twd - pillW - 8) { d2.push(words[di]); w2 += ww; di++; } else break;
-  }
-  let line2 = d2.join(' ');
-  if (di < words.length) {
-    while (tw(ctx, line2 + '…') > twd - pillW - 8 && line2.includes(' ')) line2 = line2.slice(0, line2.lastIndexOf(' '));
-    line2 += '…';
-  }
-  ctx.fillText(d1.join(' '), tx, y + 111);
-  if (line2) ctx.fillText(line2, tx, y + 122);
-  // footer: source left (shrunk/truncated so it never runs under the pill), pill right
+  ctx.fillText(dl1, tx, y + 111);
+  if (dl2) ctx.fillText(dl2, tx, y + 122);
+  // footer: source left (shrunk so it never runs under the pill), pill right.
+  // A source that still does not fit at 7px fails the build loudly, same rule.
   let srcPx = 8;
   font(ctx, srcPx, 'NewsSans', 400);
   while (srcPx > 7 && tw(ctx, c.source) > twd - pillW - 8) { srcPx -= 0.5; font(ctx, srcPx, 'NewsSans', 400); }
-  let src = c.source;
-  while (tw(ctx, src + '…') > twd - pillW - 8 && src.includes(' ')) src = src.slice(0, src.lastIndexOf(' '));
-  if (src !== c.source) src += '…';
+  if (tw(ctx, c.source) > twd - pillW - 8) {
+    overflowErrors.push(`card ${c.n} source overflows even at 7px: "${c.source}"`);
+  }
   font(ctx, srcPx, 'NewsSans', 400);
   ctx.fillStyle = GREY;
-  ctx.fillText(src, tx, y + 130);
+  ctx.fillText(c.source, tx, y + 130);
   pill(ctx, x + w - 8, y + h - 16, c.pillLabel, c.pillColor, 8);
 }
 
@@ -709,10 +741,16 @@ const CONTINENTS = [
   [[192, 14], [262, 8], [322, 16], [332, 34], [314, 52], [282, 60], [252, 66], [232, 52], [214, 40], [198, 28]], // Asia
   [[288, 88], [320, 84], [330, 96], [314, 108], [292, 102]], // Australia
 ];
-// pins 1-13, map-local coords (origin 16,786)
+// pins 1-13: [trueX, trueY, badgeDx, badgeDy] (absolute page coords).
+// Where badges would collide (Europe cluster 1/2/5/6/9/13, US east coast
+// 3/8/10), the numbered badge is offset from the true spot and joined by a
+// thin leader line; the true spot keeps a small r=3 dot. Offset (0,0) =
+// badge sits on the true spot, as before.
 const PINS = [
-  [194, 818], [224, 800], [54, 816], [238, 836], [180, 806], [158, 800],
-  [334, 866], [58, 834], [216, 832], [74, 822], [86, 856], [254, 840], [164, 816],
+  [194, 818, 10, -24], [224, 800, 16, -6], [54, 816, -14, -12],
+  [238, 836, 0, 0], [180, 806, 0, -16], [158, 800, -22, -10],
+  [334, 866, 0, 0], [58, 834, -16, 10], [216, 832, -4, 20],
+  [74, 822, 16, -4], [86, 856, 0, 0], [254, 840, 14, 12], [164, 816, -24, 8],
 ];
 
 function drawMapAndAlso(ctx) {
@@ -747,15 +785,24 @@ function drawMapAndAlso(ctx) {
   // SE Asia islands
   ctx.beginPath(); ctx.ellipse(ox + 272, oy + 74, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(ox + 284, oy + 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // pins
+  // pins (offset badges joined by leader lines where the cluster is tight)
   for (let i = 0; i < 13; i++) {
-    const [pinX, pinY] = PINS[i];
-    ctx.beginPath(); ctx.arc(pinX, pinY, 7, 0, Math.PI * 2);
+    const [pinX, pinY, dx, dy] = PINS[i];
+    const bx = pinX + dx, by = pinY + dy;
+    if (dx || dy) {
+      ctx.strokeStyle = 'rgba(200,16,46,0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pinX, pinY); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pinX, pinY, 3, 0, Math.PI * 2);
+      ctx.fillStyle = RED; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2);
     ctx.fillStyle = RED; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
     font(ctx, 8, 'NewsSans', 700);
     ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(i + 1), pinX, pinY + 0.5);
+    ctx.fillText(String(i + 1), bx, by + 0.5);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
   font(ctx, 8, 'NewsSans', 700);
@@ -901,6 +948,11 @@ async function main() {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, await canvas.encode('png'));
   console.log('wrote ' + out);
+  if (overflowErrors.length) {
+    for (const e of overflowErrors) console.error('OVERFLOW: ' + e);
+    console.error('Build FAILED: text overflow — shorten the flagged strings, do not truncate.');
+    process.exitCode = 1;
+  }
 }
 
 main();
