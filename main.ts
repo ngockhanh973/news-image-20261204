@@ -741,16 +741,18 @@ const CONTINENTS = [
   [[192, 14], [262, 8], [322, 16], [332, 34], [314, 52], [282, 60], [252, 66], [232, 52], [214, 40], [198, 28]], // Asia
   [[288, 88], [320, 84], [330, 96], [314, 108], [292, 102]], // Australia
 ];
-// pins 1-13: [trueX, trueY, badgeDx, badgeDy] (absolute page coords).
-// Where badges would collide (Europe cluster 1/2/5/6/9/13, US east coast
-// 3/8/10), the numbered badge is offset from the true spot and joined by a
-// thin leader line; the true spot keeps a small r=3 dot. Offset (0,0) =
-// badge sits on the true spot, as before.
+// pins 1-13: [x, y] (absolute page coords), drawn DIRECTLY on the map
+// (ade-alam style: red dot, white number, no leader lines, no blue sea).
+// Europe holds 5 pins (1 Kyiv, 2 Sarov, 5 Brussels, 6 Paris, 13 Paris) in
+// ~30px of map, so the three western-Europe pins are fanned into the sea
+// around Europe — 5 NW, 6 W, 13 SW — each still relatively placed, none
+// overlapping: closest pair 17.9px apart (badge r=7, so 3.9px clear).
+// Pins 6 and 13 both mark Paris (see caption under the map).
 const PINS = [
-  [194, 818, 10, -24], [224, 800, 16, -6], [54, 816, -14, -12],
-  [238, 836, 0, 0], [180, 806, 0, -16], [158, 800, -22, -10],
-  [334, 866, 0, 0], [58, 834, -16, 10], [216, 832, -4, 20],
-  [74, 822, 16, -4], [86, 856, 0, 0], [254, 840, 14, 12], [164, 816, -24, 8],
+  [194, 818], [224, 800], [54, 816],
+  [238, 836], [166, 794], [158, 810],
+  [334, 866], [58, 838], [216, 832],
+  [74, 822], [86, 856], [258, 844], [166, 826],
 ];
 
 function drawMapAndAlso(ctx) {
@@ -771,8 +773,7 @@ function drawMapAndAlso(ctx) {
   ctx.fillRect(px, py, pw, ph);
   ctx.lineWidth = 1; ctx.strokeStyle = LINE;
   ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
-  ctx.fillStyle = '#DCE8F0';
-  ctx.fillRect(px + 4, py + 4, pw - 8, 116);
+  // no sea fill: ade-alam style — beige continents float on white
   const ox = px + 4, oy = py + 4;
   ctx.fillStyle = '#E3D6B8';
   ctx.strokeStyle = '#B59F6E';
@@ -785,18 +786,9 @@ function drawMapAndAlso(ctx) {
   // SE Asia islands
   ctx.beginPath(); ctx.ellipse(ox + 272, oy + 74, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(ox + 284, oy + 82, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // pins (offset badges joined by leader lines where the cluster is tight)
+  // pins: red dots with white numbers, placed directly on the map
   for (let i = 0; i < 13; i++) {
-    const [pinX, pinY, dx, dy] = PINS[i];
-    const bx = pinX + dx, by = pinY + dy;
-    if (dx || dy) {
-      ctx.strokeStyle = 'rgba(200,16,46,0.9)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(pinX, pinY); ctx.lineTo(bx, by); ctx.stroke();
-      ctx.beginPath(); ctx.arc(pinX, pinY, 3, 0, Math.PI * 2);
-      ctx.fillStyle = RED; ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-    }
+    const [bx, by] = PINS[i];
     ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2);
     ctx.fillStyle = RED; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
@@ -809,6 +801,10 @@ function drawMapAndAlso(ctx) {
   ctx.fillStyle = GREY;
   ctx.fillText('KYIV', 202, 822);
   ctx.fillText('PAPUA', 296, 870);
+  // caption: which pins match which stories (ade-alam style)
+  font(ctx, 8, 'NewsSans', 400, 'italic');
+  ctx.fillStyle = GREY;
+  ctx.fillText('Pins match stories 1–13. Pins 6 and 13 both mark Paris.', px + 8, py + 130);
   // tally (must add to 31)
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
