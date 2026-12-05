@@ -15,7 +15,10 @@
 //   1,000+ diary pages ..... US District Court, Bolton: 6 months, $2.25m fine, pension lost
 //   6 Indigenous remains ... France/AP: returned after 134 years
 //   50 bps / repo 6.00% .... Reserve Bank of India, 4 Dec
-//   Tally: EUROPE 10 + AMERICAS 9 + ASIA-PACIFIC 5 + MIDDLE EAST 3 + AFRICA 2 + GLOBAL 2 = 31 stories
+//   41.7°C Sydney .......... BoM / Reuters, first big heatwave; total fire bans in force
+//   Sindarov 5½–3½ ........ FIDE, Game 9 drawn in Geneva; Gukesh still winless
+//   24-hour Italy strike ... US Embassy / Transport, grassroots unions halt trains, flights, schools
+//   Tally: EUROPE 12 + AMERICAS 9 + ASIA-PACIFIC 6 + MIDDLE EAST 3 + AFRICA 2 + GLOBAL 2 = 34 stories
 
 import pkg from '@napi-rs/canvas';
 const { createCanvas, GlobalFonts } = pkg;
@@ -272,31 +275,41 @@ const ALSO = [
   ['INDIA', 'Ex-Punjab CM Amarinder Singh quits BJP, rejoins Congress', 'THE HINDU'],
   ['BOXING', 'Azim beats Valenzuela to win IBF super-lightweight eliminator', 'FIGHTMAG'],
   ['VATICAN', 'Panel faults Church for ‘gaslighting’ abuse victims', 'SCMP'],
+  ['ITALY', '24-hour general strike; grassroots unions halt trains, flights, schools Friday.', 'US Embassy / Transport'],
+  ['AUSTRALIA', 'Sydney bakes at 41.7°C; first big heatwave; total fire bans in force.', 'BoM / Reuters'],
+  ['SWITZERLAND', 'Sindarov leads 5½–3½; Game 9 drawn Friday in Geneva; Gukesh still winless.', 'FIDE'],
 ];
 
 // ---- masthead ----
+// Count line lives in the top-right corner, right-aligned on the kicker
+// band (ade-alam style). Its old slot under the title is gone, and the
+// 12px saved go to the map + ALSO region below. Deck size UNCHANGED.
 function drawMasthead(ctx) {
   ctx.fillStyle = NAVY;
-  ctx.fillRect(0, 0, W, 118);
+  ctx.fillRect(0, 0, W, 106);
   font(ctx, 15, 'NewsSans', 700);
   ctx.fillStyle = GOLD;
   ctx.fillText('T H E   W O R L D   T O D A Y', M, 24);
+  // top-right count line, one line: 503px at 10.5px, starts x~509 — clear
+  // of the kicker (ends x~249) and of the title below it.
+  font(ctx, 10.5, 'NewsSans', 700);
+  ctx.fillStyle = '#B9C6D6';
+  ctx.textAlign = 'right';
+  ctx.fillText('34 STORIES  ·  10 REGIONS  ·  EVERY STORY SOURCED  ·  TIMES UTC UNLESS MARKED', W - M, 24);
+  ctx.textAlign = 'left';
   font(ctx, 46, 'NewsSerif', 700);
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText('Friday 4 December 2026', M, 70);
   ctx.fillStyle = RED;
   ctx.fillRect(0, 80, W, 3);
-  font(ctx, 10.5, 'NewsSans', 700);
-  ctx.fillStyle = '#B9C6D6';
-  ctx.fillText('31 STORIES  ·  10 REGIONS  ·  EVERY STORY SOURCED  ·  TIMES UTC UNLESS MARKED', M, 97);
   font(ctx, 11.5, 'NewsSans', 700);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('Kyiv hit again  ·  Sarov blast kills 5  ·  US sheds 6,000 jobs  ·  F-16 down near Hormuz  ·  Papua riots kill 64', M, 113);
+  ctx.fillText('Kyiv hit again  ·  Sarov blast kills 5  ·  US sheds 6,000 jobs  ·  F-16 down near Hormuz  ·  Papua riots kill 64', M, 101);
 }
 
 // ---- numbers strip ----
 function drawStrip(ctx) {
-  const y0 = 118, y1 = 180;
+  const y0 = 106, y1 = 168;
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, y0, W, y1 - y0);
   // label block
@@ -563,22 +576,42 @@ function artEU(ctx, x, y, w, h) {
 }
 
 function artFake(ctx, x, y, w, h) {
+  // A forged transcript, drawn so it reads at 300px: a white document sheet
+  // with text lines, a black phone, and one big red FAKE stamp across the
+  // sheet. (The old art — two handsets + "...?" bubbles + red X — read as
+  // an abstract shape at 300px.)
   ctx.fillStyle = '#F3EAD8'; ctx.fillRect(x, y, w, h);
-  // two handsets facing each other
+  // transcript sheet (white, left-centre)
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(x + 12, y + 6, 100, 46);
+  ctx.lineWidth = 1; ctx.strokeStyle = '#B9B2A2';
+  ctx.strokeRect(x + 12.5, y + 6.5, 100, 46);
+  // grey text lines on the sheet (start clear of the pin at top-left)
+  ctx.fillStyle = '#9A9A9A';
+  ctx.fillRect(x + 24, y + 14, 80, 3);
+  ctx.fillRect(x + 24, y + 22, 80, 3);
+  ctx.fillRect(x + 24, y + 30, 52, 3);
+  ctx.fillRect(x + 24, y + 38, 80, 3);
+  // black phone (right)
   ctx.fillStyle = NAVY;
-  rr(ctx, x + 26, y + 10, 34, 38, 8); ctx.fill();
-  rr(ctx, x + 132, y + 10, 34, 38, 8); ctx.fill();
+  rr(ctx, x + 124, y + 8, 28, 42, 7); ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(x + 32, y + 18, 22, 4); ctx.fillRect(x + 32, y + 26, 22, 4);
-  ctx.fillRect(x + 138, y + 18, 22, 4); ctx.fillRect(x + 138, y + 26, 22, 4);
-  // speech bubbles
-  ctx.fillStyle = '#FFFFFF';
-  rr(ctx, x + 66, y + 6, 60, 16, 8); ctx.fill();
-  font(ctx, 10, 'NewsSans', 700); ctx.fillStyle = INK;
-  ctx.fillText('... ?', x + 84, y + 18);
-  // red X between the phones
-  ctx.strokeStyle = RED; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(x + 84, y + 30); ctx.lineTo(x + 108, y + 52); ctx.moveTo(x + 108, y + 30); ctx.lineTo(x + 84, y + 52); ctx.stroke();
+  ctx.fillRect(x + 129, y + 14, 18, 24);
+  ctx.fillStyle = '#9AA5B1';
+  ctx.fillRect(x + 134, y + 42, 8, 2);
+  // red FAKE stamp, diagonal across the sheet
+  ctx.save();
+  ctx.translate(x + 62, y + 29);
+  ctx.rotate(-0.24);
+  font(ctx, 15, 'NewsSans', 700);
+  const fw = tw(ctx, 'FAKE');
+  ctx.lineWidth = 2; ctx.strokeStyle = RED;
+  ctx.strokeRect(-fw / 2 - 7, -11, fw + 14, 22);
+  ctx.fillStyle = RED;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('FAKE', 0, 1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.restore();
 }
 
 function artPapua(ctx, x, y, w, h) {
@@ -733,11 +766,11 @@ function drawSmallCard(ctx, c, x, y, w, h, art) {
 
 // ---- map + ALSO ----
 // ---- world map: continents as [lon, lat] polygons (true shapes, equirectangular)
-// Panel: x = M..M+344, y = 782..948. Land area: local 336 x 122, lon -180..180,
+// Panel: x = M..M+344, y = 770..944. Land area: local 336 x 140, lon -180..180,
 // lat 85..-55 — so every coastline point is a real geographic coordinate and
 // the shapes read as North/South America, Africa, Eurasia, Australia at a glance.
-const MAP_OX = M + 4, MAP_OY = 782 + 4;
-const ll = (lon, lat) => [MAP_OX + (lon + 180) / 360 * 336, MAP_OY + (85 - lat) / 140 * 122];
+const MAP_OX = M + 4, MAP_OY = 770 + 4;
+const ll = (lon, lat) => [MAP_OX + (lon + 180) / 360 * 336, MAP_OY + (85 - lat) / 140 * 140];
 const NORTH_AMERICA = [
   [-168, 66], [-165, 68], [-158, 71], [-148, 70], [-140, 70],
   [-132, 69], [-125, 70], [-117, 69], [-110, 68], [-102, 68],
@@ -896,16 +929,16 @@ function drawMapAndAlso(ctx) {
   // section headers
   font(ctx, 11, 'NewsSans', 700);
   ctx.fillStyle = NAVY;
-  ctx.fillText('THE DAY ON THE MAP', M, 772);
-  ctx.fillText('ALSO ON FRIDAY 4 DECEMBER', 372, 772);
+  ctx.fillText('THE DAY ON THE MAP', M, 760);
+  ctx.fillText('ALSO ON FRIDAY 4 DECEMBER', 372, 760);
   font(ctx, 9, 'NewsSans', 700);
   ctx.fillStyle = GREY;
-  ctx.fillText('PINS 1–13', 356 - tw(ctx, 'PINS 1–13'), 772);
+  ctx.fillText('PINS 1–13', 356 - tw(ctx, 'PINS 1–13'), 760);
   ctx.fillStyle = RED;
   font(ctx, 11, 'NewsSans', 700);
-  ctx.fillText('18 MORE', 1012 - tw(ctx, '18 MORE'), 772);
+  ctx.fillText('21 MORE', 1012 - tw(ctx, '21 MORE'), 760);
   // map panel: pale-blue sea (reference map), beige continents, true shapes
-  const px = M, py = 782, pw = 344, ph = 166;
+  const px = M, py = 770, pw = 344, ph = 174;
   ctx.fillStyle = '#DCE8F0';
   ctx.fillRect(px, py, pw, ph);
   ctx.lineWidth = 1; ctx.strokeStyle = LINE;
@@ -941,107 +974,125 @@ function drawMapAndAlso(ctx) {
   font(ctx, 8, 'NewsSans', 700);
   ctx.fillStyle = GREY;
   ctx.textAlign = 'right';
-  ctx.fillText('KYIV', 204, 820);
+  ctx.fillText('KYIV', 204, 813);
   ctx.fillText('PAPUA', 305, 868);
   ctx.textAlign = 'left';
   // caption: which pins match which stories (ade-alam style)
   font(ctx, 8, 'NewsSans', 400, 'italic');
   ctx.fillStyle = GREY;
-  ctx.fillText('Pins match stories 1–13. Pins 6 and 13 both mark Paris.', px + 8, py + 130);
-  // tally (must add to 31)
+  ctx.fillText('Pins match stories 1–13. Pins 6 and 13 both mark Paris.', px + 8, py + 148);
+  // tally (must add to 34) — STAYS under the map (user correction 05/12)
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText('EUROPE 10 · AMERICAS 9 · ASIA-PACIFIC 5', px + 8, py + 138);
+  ctx.fillText('EUROPE 12 · AMERICAS 9 · ASIA-PACIFIC 6', px + 8, py + 156);
   const pre = 'MIDDLE EAST 3 · AFRICA 2 · GLOBAL 2 = ';
-  ctx.fillText(pre, px + 8, py + 152);
+  ctx.fillText(pre, px + 8, py + 170);
   font(ctx, 9.5, 'NewsSans', 700);
   const preW = tw(ctx, pre);
   ctx.fillStyle = RED;
-  ctx.fillText('31', px + 8 + preW, py + 152);
+  ctx.fillText('34', px + 8 + preW, py + 170);
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '31'), py + 152);
-  // ALSO: 2 columns x 9 rows; status word appears ONLY on cards, never here (NI-F4)
-  for (let i = 0; i < 18; i++) {
-    const col = i < 9 ? 0 : 1;
-    const row = i % 9;
+  ctx.fillText(' STORIES', px + 8 + preW + tw(ctx, '34'), py + 170);
+  // ALSO: 2 columns (11 + 10 rows); status word appears ONLY on cards, never here (NI-F4)
+  // Rows are 15.9px apart so 21 items fit the 770..944 panel; the
+  // item font is a fixed 7px with the two lines at +6/+13 — still readable
+  // at full size. A story needing a third line fails the build.
+  for (let i = 0; i < 21; i++) {
+    const col = i < 11 ? 0 : 1;
+    const row = i % 11;
     const ax = 372 + col * 324;
-    const ay = 782 + row * 18.4;
+    const ay = 770 + row * 15.9;
     drawAlsoItem(ctx, ax, ay, 316, ALSO[i][0], ALSO[i][1], ALSO[i][2]);
   }
 }
 
 function drawAlsoItem(ctx, x, rowY, w, topic, story, source) {
-  for (let px = 9; px >= 8; px -= 0.5) {
-    font(ctx, px, 'NewsSans', 700);
-    const topicW = tw(ctx, topic + ' — ');
-    font(ctx, px, 'NewsSans', 400);
-    const srcW = tw(ctx, source) + 4;
-    const words = story.split(' ');
-    const l1 = [];
-    let w1 = topicW, i = 0;
-    while (i < words.length) {
-      const ww = tw(ctx, (l1.length ? ' ' : '') + words[i]);
-      if (w1 + ww <= w - srcW - 6) { l1.push(words[i]); w1 += ww; i++; } else break;
-    }
-    const l2 = [];
-    let w2 = 0;
-    while (i < words.length) {
-      const ww = tw(ctx, (l2.length ? ' ' : '') + words[i]);
-      if (w2 + ww <= w - srcW - 6) { l2.push(words[i]); w2 += ww; i++; } else break;
-    }
-    if (i < words.length) continue; // too long at this size: shrink and retry
-    font(ctx, px, 'NewsSans', 700);
-    ctx.fillStyle = RED;
-    ctx.fillText(topic + ' — ', x, rowY + 8);
-    font(ctx, px, 'NewsSans', 400);
-    ctx.fillStyle = INK;
-    ctx.fillText(l1.join(' '), x + topicW, rowY + 8);
-    const sy = l2.length ? rowY + 17 : rowY + 8;
-    if (l2.length) ctx.fillText(l2.join(' '), x, rowY + 17);
-    font(ctx, 8.5, 'NewsSans', 700);
-    ctx.fillStyle = GREY;
-    ctx.fillText(source, x + w - tw(ctx, source), sy);
+  // The source is drawn at 8.5px bold, so reserve its drawn width — a long
+  // source like "US Embassy / Transport" must not be under-run by line 1.
+  font(ctx, 8.5, 'NewsSans', 700);
+  const srcW = tw(ctx, source) + 4;
+  // 21 items share the 770..944 panel (11 rows at 15.9px). Two lines of 8px
+  // text need 16px+ per row, so the item font is a fixed 7px with lines at
+  // +6/+13 — still readable at full size, with ~2.1px of air between rows.
+  // A story needing a third line even at 7px fails the build loudly.
+  const px = 7;
+  font(ctx, px, 'NewsSans', 700);
+  const topicW = tw(ctx, topic + ' — ');
+  font(ctx, px, 'NewsSans', 400);
+  const words = story.split(' ');
+  const l1 = [];
+  let w1 = topicW, i = 0;
+  while (i < words.length) {
+    const ww = tw(ctx, (l1.length ? ' ' : '') + words[i]);
+    if (w1 + ww <= w - srcW - 6) { l1.push(words[i]); w1 += ww; i++; } else break;
+  }
+  const l2 = [];
+  let w2 = 0;
+  while (i < words.length) {
+    const ww = tw(ctx, (l2.length ? ' ' : '') + words[i]);
+    if (w2 + ww <= w - srcW - 6) { l2.push(words[i]); w2 += ww; i++; } else break;
+  }
+  if (i < words.length) {
+    overflowErrors.push(`ALSO "${topic}" overflows even at 7px: "${story}"`);
     return;
   }
+  font(ctx, px, 'NewsSans', 700);
+  ctx.fillStyle = RED;
+  ctx.fillText(topic + ' — ', x, rowY + 6);
+  font(ctx, px, 'NewsSans', 400);
+  ctx.fillStyle = INK;
+  ctx.fillText(l1.join(' '), x + topicW, rowY + 6);
+  const sy = l2.length ? rowY + 13 : rowY + 6;
+  if (l2.length) ctx.fillText(l2.join(' '), x, rowY + 13);
+  font(ctx, 8.5, 'NewsSans', 700);
+  ctx.fillStyle = GREY;
+  ctx.fillText(source, x + w - tw(ctx, source), sy);
 }
 
 // ---- footer: DATE CHECK opens with a positive affirmation (NI-F6) ----
+// Leading loosened (05/12): LEFT OUT no longer crowds NOT YET / legend.
 function drawFooter(ctx) {
   ctx.fillStyle = RED;
-  ctx.fillRect(0, 952, W, 2);
+  ctx.fillRect(0, 948, W, 2);
   ctx.fillStyle = '#F3EFE6';
-  ctx.fillRect(0, 954, W, H - 954);
+  ctx.fillRect(0, 950, W, H - 950);
   // line 1: DATE CHECK
   font(ctx, 10.5, 'NewsSans', 700);
   ctx.fillStyle = RED;
-  ctx.fillText('DATE CHECK — ', M, 970);
+  ctx.fillText('DATE CHECK — ', M, 964);
   const dcW = tw(ctx, 'DATE CHECK — ');
   font(ctx, 10.5, 'NewsSans', 700);
   ctx.fillStyle = INK;
-  ctx.fillText('Every story on this page happened, or was first reported, on Friday 4 December 2026.', M + dcW, 970);
-  // lines 2-3: LEFT OUT (9 items, all other days' news)
+  ctx.fillText('Every story on this page happened, or was first reported, on Friday 4 December 2026.', M + dcW, 964);
+  // lines 2-3: LEFT OUT (9 items, all other days' news) — 8.5px: at 9px the
+  // text needs 3 lines once the bold label is measured honestly (see below).
   const leftOut = 'LEFT OUT AS OTHER DAYS’ NEWS: Kyiv mall strike, 4 killed (3 Dec) · Houthi strike kills Syria navy chief (3 Dec) · Nobel panel chief ousted — decided 2 Dec, Trump cheered 3 Dec · Kim’s China visit ended (3 Dec) · El Niño strongest on record — WMO (3 Dec) · EU faults Meta on scam ads (3 Dec) · Huang Senate grilling (3 Dec) · US jobless claims 181,000 (3 Dec) · Gukesh–Sindarov Game 8 drawn (3 Dec).';
-  font(ctx, 9, 'NewsSans', 700);
+  font(ctx, 8.5, 'NewsSans', 700);
   ctx.fillStyle = RED;
   const loPre = 'LEFT OUT AS OTHER DAYS’ NEWS: ';
-  font(ctx, 9, 'NewsSans', 400);
-  const loLines = wrap(ctx, leftOut.slice(loPre.length), CW - tw(ctx, loPre));
-  font(ctx, 9, 'NewsSans', 700);
+  // Measure the label in BOLD — the weight it is drawn in. (Was measured
+  // after switching to regular, so the bold label overran its slot and the
+  // body text started on top of "NEWS:".)
+  const loPreW = tw(ctx, loPre);
+  font(ctx, 8.5, 'NewsSans', 400);
+  const loLines = wrap(ctx, leftOut.slice(loPre.length), CW - loPreW);
+  if (loLines.length > 2) overflowErrors.push(`LEFT OUT wraps to ${loLines.length} lines (footer fits 2): "${leftOut.slice(0, 60)}..."`);
+  font(ctx, 8.5, 'NewsSans', 700);
   ctx.fillStyle = RED;
-  ctx.fillText(loPre, M, 984);
-  font(ctx, 9, 'NewsSans', 400);
+  ctx.fillText(loPre, M, 979);
+  font(ctx, 8.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText(loLines[0], M + tw(ctx, loPre), 984);
-  if (loLines[1]) ctx.fillText(loLines[1], M, 996);
+  ctx.fillText(loLines[0], M + loPreW, 979);
+  if (loLines[1]) ctx.fillText(loLines[1], M, 992);
   // line 4: NOT YET
   font(ctx, 9.5, 'NewsSans', 700);
   ctx.fillStyle = RED;
-  ctx.fillText('NOT YET: ', M, 1008);
+  ctx.fillText('NOT YET: ', M, 1007);
   const nyW = tw(ctx, 'NOT YET: ');
   font(ctx, 9.5, 'NewsSans', 400);
   ctx.fillStyle = INK;
-  ctx.fillText('Fed votes on rates Dec 9 · Nobel Peace Prize awarded Dec 10 · Gaza force deploys within 60 days.', M + nyW, 1008);
+  ctx.fillText('Fed votes on rates Dec 9 · Nobel Peace Prize awarded Dec 10 · Gaza force deploys within 60 days.', M + nyW, 1007);
   // line 5: legend (status words live here and on the cards — nowhere else)
   const legend = [
     ['CONFIRMED 2+ outlets', GREEN],
@@ -1075,11 +1126,11 @@ async function main() {
   drawStrip(ctx);
   const bigArts = [artKyiv, artSarov, artJobs];
   const bigX = [M, 348, 684];
-  for (let i = 0; i < 3; i++) drawBigCard(ctx, BIG[i], bigX[i], 180, 326, 292, bigArts[i]);
+  for (let i = 0; i < 3; i++) drawBigCard(ctx, BIG[i], bigX[i], 168, 326, 292, bigArts[i]);
   const smallX = [M, 214, 416, 618, 820];
   for (let i = 0; i < 10; i++) {
     const row = Math.floor(i / 5), col = i % 5;
-    drawSmallCard(ctx, SMALL[i], smallX[col], 480 + row * 142, 192, 134, SMALL_ARTS[i]);
+    drawSmallCard(ctx, SMALL[i], smallX[col], 468 + row * 142, 192, 134, SMALL_ARTS[i]);
   }
   drawMapAndAlso(ctx);
   drawFooter(ctx);
