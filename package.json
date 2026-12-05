@@ -17,8 +17,5 @@
   "bugs": {
     "url": "https://github.com/ngockhanh973/news-image-20261204/issues"
   },
-  "homepage": "https://github.com/ngockhanh973/news-image-20261204#readme",
-  "dependencies": {
-    "@napi-rs/canvas": "^1.2.1"
-  }
+  "homepage": "https://github.com/ngockhanh973/news-image-20261204#readme"
 }
