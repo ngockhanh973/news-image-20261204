@@ -11,13 +11,13 @@ import {
 } from './draw-p6.2.mjs';
 
 const REPO = new URL('.', import.meta.url).pathname;
-const PNG = REPO + 'entry-p6.2.png';
+const PNG = REPO + 'entry.png';
 let fails = 0, passes = 0;
 const ok = (cond, msg) => { if (cond) { passes++; console.log('PASS:', msg); } else { fails++; console.log('FAIL:', msg); } };
 const g = createCanvas(10, 10).getContext('2d');
 
 // ---- 1. file: exists, 1024x1024, <= 1MiB, byte-identical re-render -------
-ok(existsSync(PNG), 'entry-p6.2.png exists');
+ok(existsSync(PNG), 'entry.png exists');
 const buf1 = readFileSync(PNG);
 ok(buf1.length <= 1048576, `PNG ${buf1.length} bytes <= 1048576`);
 execFileSync('node', [REPO + 'draw-p6.2.mjs'], { stdio: 'ignore' });

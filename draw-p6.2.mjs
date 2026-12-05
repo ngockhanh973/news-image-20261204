@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OUT = join(HERE, 'entry-p6.2.png');
+const OUT = join(HERE, 'entry.png');
 
 const FONT_DIR = '/usr/share/fonts/truetype/dejavu';
 GlobalFonts.registerFromPath(join(FONT_DIR, 'DejaVuSans.ttf'), 'DVS');
